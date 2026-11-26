@@ -54,19 +54,31 @@ Mỗi công trình là một file con trong `landmarks.json`:
   "rot": -38,                           // độ, quay quanh origin
   "status": "draft",                    // draft | review | done
   "parts": [                            // các khối hộp, đo theo trục riêng của toà
-    { "id": "…", "name": "Khối giữa", "x": 0, "y": 0, "w": 46.3, "d": 19, "r": 0, "z": 0,
-      "h": 22.4, "floors": 6, "facade": "green", "roof": "garden",
-      "wall": "#f6f5ef", "trim": "#ff7a1a", "roofColor": "#dfe4e8", "sign": "ALPHA" }
+    { "id": "fpt-alpha-9", "name": "Cổng vào trường (trên cổng)", "x": -1.2, "y": 0, "w": 19.5, "d": 21.4,
+      "r": 0, "z": 7.8, "h": 20.4, "floors": 5, "facade": "checker", "roof": "garden",
+      "wall": "#f2f2ee", "trim": "#d9dcdc", "roofColor": "#cfd3d6" }
   ]
 }
 ```
 
 - Mặt trước của khối là phía `y` dương; biển tên (`sign`) vẽ ở mặt này.
-- Mặt đứng: `windows`, `glass`, `grid`, `green` (ô cờ cây xanh kiểu Alpha), `louver`, `balcony`, `shop`, `shed`, `plain`.
+- Mặt đứng: `windows`, `glass`, `grid`, `checker` (ô cờ đặc–rỗng có cây, kiểu toà Alpha), `green` (ô cờ kính và hộp cây), `louver`, `balcony`, `shop`, `shed`, `plain`.
+- `z` > 0 cho khối nổi: dùng để làm cổng xuyên nhà hoặc phần đua ra (khối kính bên dưới đặt `h` đúng bằng `z` của khối trên).
 - Mái: `parapet`, `flat`, `garden`, `solar`, `gable`, `hip`.
 - Dữ liệu đọc vào luôn qua `parseLandmarksFile` (kẹp số, sửa màu sai, chỉ nhận link ảnh `https://` hoặc ảnh đã tải lên Xưởng).
 
 Trong Claude, mỗi công trình là một tài liệu `landmarks/<id>` (trường `json`), ảnh chung của cụm ở `clusters/<cụm>`.
+
+## Toà Alpha theo thiết kế thật
+
+Toà hành chính ĐH FPT (VTN Architects, KTS Võ Trọng Nghĩa, 2017, 7 tầng) được dựng lại theo bản vẽ mặt đứng và ảnh công bố trên [ArchDaily](https://www.archdaily.com/882225/fpt-university-administrative-building-vtn-architects) và [Dezeen](https://www.dezeen.com/2017/10/20/vo-trong-nghia-trees-chequerboard-facade-fpt-university-hanoi/):
+
+- **Màu**: bê tông trắng `#f2f2ee`, ô rỗng xám tối có cây; mái vườn xanh. Thân nhà không có màu cam; chữ `FPT UNIVERSITY` cam `#f26f21` dựng ở bồn cỏ trước nhà.
+- **Dáng "chuồn chuồn"** (33 mô-đun vuông theo chiều dài, mỗi ô ≈ 1 tầng ≈ 3,9 m): đuôi phía tây nam bậc thang 1→6 tầng, đỉnh 7 tầng, cổng xuyên nhà cao 2 tầng ở giữa, hạ xuống eo 4 tầng, đầu phía hồ cao 7 tầng đua ra trên chân kính 2 tầng.
+- Hướng giữ theo chân đế OSM (`rot` −38°): mặt trước nhìn ra đường N16, hồ ở phía sau đầu nhà.
+- Sinh bởi hàm `alphaParts` trong `apps/world/scripts/layers/seed-landmarks.ts`; sửa tiếp trong Xưởng như mọi toà khác.
+
+![Toà Alpha dựng lại theo thiết kế VTN trên bản đồ Xưởng](anh/xuong-alpha.jpg)
 
 ## Cụm ĐHQGHN tại Hòa Lạc (cụm `vnu`)
 

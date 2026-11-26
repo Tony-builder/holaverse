@@ -18,7 +18,8 @@ export type Facade =
   | 'windows' // cửa sổ thường theo tầng
   | 'glass' // tường kính
   | 'grid' // khung lưới bê tông, ô kính lùi vào
-  | 'green' // ô cờ: xen kẽ ô kính và hộp cây (kiểu toà Alpha ĐH FPT)
+  | 'green' // ô cờ: xen kẽ ô kính và hộp cây
+  | 'checker' // ô cờ đặc–rỗng: ô đặc màu tường xen ô cửa lùi sâu có một cây (toà Alpha ĐH FPT)
   | 'louver' // lam đứng che nắng
   | 'balcony' // ban công từng phòng (ký túc xá)
   | 'shop' // tầng trệt cửa hàng, có mái hiên
@@ -98,6 +99,7 @@ export const FACADES: { key: Facade; name: string }[] = [
   { key: 'windows', name: 'Cửa sổ theo tầng' },
   { key: 'glass', name: 'Tường kính' },
   { key: 'grid', name: 'Khung lưới' },
+  { key: 'checker', name: 'Ô cờ đặc rỗng có cây (Alpha)' },
   { key: 'green', name: 'Ô cờ cây xanh' },
   { key: 'louver', name: 'Lam che nắng' },
   { key: 'balcony', name: 'Ban công' },

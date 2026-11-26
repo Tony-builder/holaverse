@@ -101,6 +101,24 @@ describe('Lớp công trình: đọc dữ liệu ngoài', () => {
     expect(f.landmarks.find((l) => l.id === 'vnu-uet')!.parts.some((p) => p.shape === 'round')).toBe(true);
   });
 
+  it('toà Alpha theo thiết kế VTN: trắng, ô cờ có cây, cao 7 tầng, có cổng xuyên', () => {
+    const raw = JSON.parse(readFileSync(new URL('../public/worlds/hoalac/layers/landmarks.json', import.meta.url), 'utf8'));
+    const a = parseLandmarksFile(raw, 'hoalac').landmarks.find((l) => l.id === 'fpt-alpha')!;
+    const body = a.parts.filter((p) => p.facade === 'checker');
+    expect(body.length).toBeGreaterThan(8);
+    // Không còn viền cam trên thân nhà; cam chỉ ở chữ FPT UNIVERSITY dưới đất.
+    for (const p of a.parts.filter((q) => !q.sign)) expect(p.trim.toLowerCase()).not.toBe('#ff7a1a');
+    // Cổng: khối nổi 2 tầng trên mặt đất, bên dưới không có khối nào chạm đất.
+    const gate = a.parts.find((p) => p.name?.startsWith('Cổng'))!;
+    expect(gate.z).toBeGreaterThan(5);
+    // Đỉnh cao nhất là 7 tầng.
+    const fh = gate.z / 2;
+    expect(Math.max(...body.map((p) => Math.round(p.z / fh) + p.floors))).toBe(7);
+    const under = a.parts.filter((p) => p !== gate && p.z === 0 && Math.abs(p.x - gate.x) < (p.w + gate.w) / 2 - 0.5 && Math.abs(p.y - gate.y) < (p.d + gate.d) / 2);
+    expect(under).toHaveLength(0);
+    expect(a.refs?.[0]).toMatch(/^https:\/\/www\.archdaily\.com\//);
+  });
+
   it('thế giới chính chưa đọc lớp công trình', () => {
     const src = ['../src/main.ts', '../src/world/load.ts', '../src/ui/app.ts'].map((p) => readFileSync(new URL(p, import.meta.url), 'utf8')).join('\n');
     expect(src).not.toMatch(/landmarks/);

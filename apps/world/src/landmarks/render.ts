@@ -427,6 +427,67 @@ function facade(ctx: CanvasRenderingContext2D, p: Part, fc: Face, g: Geo, S: SFn
       }
       break;
     }
+    case 'checker': {
+      // Ô vuông theo tầng; ô rỗng là cửa lùi sâu, có chậu cây và một cây nhỏ.
+      const cols = Math.max(1, Math.round(len / Math.max(1, fh)));
+      const cw = len / cols;
+      const r = Math.max(1, Math.min(cw, fh) * 0.24 * s);
+      for (let fl = 0; fl < floors; fl++) {
+        const zb = z0 + fl * fh;
+        for (let k = 0; k < cols; k++) {
+          const t0 = k / cols;
+          const t1 = (k + 1) / cols;
+          if ((k + fl) % 2 === 1) {
+            if ((k * 3 + fl * 5) % 7 === 0) {
+              // Vài ô đặc có lỗ thoáng trang trí.
+              ctx.fillStyle = shade('#9aa1a6', f);
+              for (let a = 0; a < 3; a++) {
+                for (let b = 0; b < 3; b++) {
+                  quad(t0 + (t1 - t0) * (0.62 + a * 0.1), t0 + (t1 - t0) * (0.67 + a * 0.1), zb + fh * (0.58 + b * 0.1), zb + fh * (0.63 + b * 0.1));
+                  ctx.fill();
+                }
+              }
+            }
+            continue;
+          }
+          const u0 = t0 + (t1 - t0) * 0.04;
+          const u1 = t1 - (t1 - t0) * 0.04;
+          // Lòng ô tối, mặt bên sáng hơn để thấy chiều sâu.
+          quad(u0, u1, zb + fh * 0.07, zb + fh * 0.93);
+          ctx.fillStyle = shade('#3e454c', f);
+          ctx.fill();
+          quad(u0, u0 + (u1 - u0) * 0.14, zb + fh * 0.07, zb + fh * 0.93);
+          ctx.fillStyle = shade('#6b737a', f);
+          ctx.fill();
+          quad(u0, u1, zb + fh * 0.8, zb + fh * 0.93);
+          ctx.fillStyle = shade('#2c3238', f);
+          ctx.fill();
+          quad(u0 + (u1 - u0) * 0.18, u1 - (u1 - u0) * 0.06, zb + fh * 0.2, zb + fh * 0.78);
+          ctx.fillStyle = shade('#56697a', f * 0.95);
+          ctx.fill();
+          // Chậu và cây.
+          quad(u0 + (u1 - u0) * 0.3, u1 - (u1 - u0) * 0.3, zb + fh * 0.07, zb + fh * 0.2);
+          ctx.fillStyle = shade('#8c8f8a', f);
+          ctx.fill();
+          const [bx, by] = Q((t0 + t1) / 2, zb + fh * 0.2);
+          const [tx, ty] = Q((t0 + t1) / 2, zb + fh * 0.5);
+          ctx.strokeStyle = shade('#6b4a2b', f);
+          ctx.lineWidth = Math.max(0.6, r * 0.18);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          for (let m = 0; m < 3; m++) {
+            const [cx, cy] = Q((t0 + t1) / 2 + ((m - 1) * (t1 - t0)) / 6, zb + fh * (0.56 + (m % 2) * 0.1));
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * (m === 1 ? 1.05 : 0.8), 0, Math.PI * 2);
+            ctx.fillStyle = shade(GREEN[(k + m + fl) % GREEN.length], f);
+            ctx.fill();
+          }
+        }
+      }
+      break;
+    }
     case 'louver': {
       quad(0.01, 0.99, z0 + 0.2, z1);
       ctx.fillStyle = darkGlass;
