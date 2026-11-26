@@ -1,0 +1,20 @@
+{
+  "name": "holaverse",
+  "private": true,
+  "description": "HolaVerse – thế giới isometric Hòa Lạc",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @holaverse/world",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "osm:fetch": "npm run osm:fetch -w @holaverse/world",
+    "osm:build": "npm run osm:build -w @holaverse/world"
+  }
+}

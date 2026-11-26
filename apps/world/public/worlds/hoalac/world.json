@@ -1,0 +1,38 @@
+{
+  "id": "hoalac",
+  "name": "Hòa Lạc",
+  "version": 1,
+  "origin": {
+    "lat": 21.05,
+    "lon": 105.465
+  },
+  "metersPerDegLat": 110717.113,
+  "metersPerDegLon": 103965.204,
+  "cellSize": 5,
+  "cols": 2600,
+  "rows": 1883,
+  "start": {
+    "x": 6239,
+    "y": 4028,
+    "zoom": 0.55
+  },
+  "attribution": "© OpenStreetMap contributors (ODbL) · ESA WorldCover 2021 (CC BY 4.0)",
+  "source": {
+    "name": "OpenStreetMap qua Overpass API",
+    "fetchedAt": "2026-11-24T23:41:39.000Z",
+    "bbox": [
+      20.965,
+      105.465,
+      21.05,
+      105.59
+    ]
+  },
+  "files": {
+    "terrain": "terrain.png",
+    "roads": "roads.json",
+    "buildings": "buildings.json",
+    "places": "places.json",
+    "water": "water.json",
+    "edits": "edits.json"
+  }
+}
