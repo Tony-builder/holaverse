@@ -1,0 +1,968 @@
+{
+ "version": 1,
+ "world": "hoalac",
+ "layer": "landmarks",
+ "landmarks": [
+  {
+   "id": "fpt-alpha",
+   "name": "Toà Alpha",
+   "cluster": "fpt",
+   "replaces": [
+    "w550535266"
+   ],
+   "origin": {
+    "x": 6464.4,
+    "y": 4060.2
+   },
+   "rot": -38,
+   "parts": [
+    {
+     "id": "pmwxjcvlsf",
+     "x": 0,
+     "y": 0,
+     "w": 46.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Khối giữa",
+     "sign": "ALPHA",
+     "signColor": "#ffffff"
+    },
+    {
+     "id": "pmwxjcvlsg",
+     "x": -28.3,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 18.8,
+     "floors": 5,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc trái 5 tầng"
+    },
+    {
+     "id": "pmwxjcvlsh",
+     "x": 28.3,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 18.8,
+     "floors": 5,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc phải 5 tầng"
+    },
+    {
+     "id": "pmwxjcvlsi",
+     "x": -38.6,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 15.2,
+     "floors": 4,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc trái 4 tầng"
+    },
+    {
+     "id": "pmwxjcvlsj",
+     "x": 38.6,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 15.2,
+     "floors": 4,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc phải 4 tầng"
+    },
+    {
+     "id": "pmwxjcvlsk",
+     "x": -48.9,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 11.6,
+     "floors": 3,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc trái 3 tầng"
+    },
+    {
+     "id": "pmwxjcvlsl",
+     "x": 48.9,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 11.6,
+     "floors": 3,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc phải 3 tầng"
+    },
+    {
+     "id": "pmwxjcvlsm",
+     "x": -59.2,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 8,
+     "floors": 2,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc trái 2 tầng"
+    },
+    {
+     "id": "pmwxjcvlsn",
+     "x": 59.2,
+     "y": 0,
+     "w": 10.3,
+     "d": 19,
+     "r": 0,
+     "z": 0,
+     "h": 8,
+     "floors": 2,
+     "facade": "green",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#dfe4e8",
+     "name": "Bậc phải 2 tầng"
+    },
+    {
+     "id": "pmwxjcvlso",
+     "x": 0,
+     "y": 12.7,
+     "w": 18,
+     "d": 6.4,
+     "r": 0,
+     "z": 0,
+     "h": 5,
+     "floors": 1,
+     "facade": "glass",
+     "roof": "flat",
+     "wall": "#f6f5ef",
+     "trim": "#ff7a1a",
+     "roofColor": "#f2f2ec",
+     "name": "Sảnh chính",
+     "sign": "ĐẠI HỌC FPT",
+     "signColor": "#ff7a1a"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-beta",
+   "name": "Toà Beta",
+   "cluster": "fpt",
+   "replaces": [
+    "w550535281"
+   ],
+   "origin": {
+    "x": 6292.5,
+    "y": 3996.3
+   },
+   "rot": -129,
+   "parts": [
+    {
+     "id": "pmwxjcvlsp",
+     "x": 0,
+     "y": 7.9,
+     "w": 45.9,
+     "d": 28.8,
+     "r": 0,
+     "z": 0,
+     "h": 18.8,
+     "floors": 5,
+     "facade": "grid",
+     "roof": "parapet",
+     "wall": "#5b6168",
+     "trim": "#ff8a3d",
+     "roofColor": "#c9ced3",
+     "name": "Khối chính",
+     "sign": "BETA"
+    },
+    {
+     "id": "pmwxjcvlsq",
+     "x": 0,
+     "y": -14.9,
+     "w": 33.4,
+     "d": 13.9,
+     "r": 0,
+     "z": 0,
+     "h": 15.2,
+     "floors": 4,
+     "facade": "windows",
+     "roof": "solar",
+     "wall": "#6b7178",
+     "trim": "#ff8a3d",
+     "roofColor": "#c9ced3",
+     "name": "Khối sau"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-cang-tin-1",
+   "name": "Căng tin 1",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534421"
+   ],
+   "origin": {
+    "x": 6217.3,
+    "y": 4076.8
+   },
+   "rot": -128,
+   "parts": [
+    {
+     "id": "pmwxjcvlr1",
+     "x": 0,
+     "y": 0,
+     "w": 54.1,
+     "d": 34.3,
+     "r": 0,
+     "z": 0,
+     "h": 9,
+     "floors": 2,
+     "facade": "shop",
+     "roof": "hip",
+     "wall": "#fff3e0",
+     "trim": "#ff7a1a",
+     "roofColor": "#7f9bb3",
+     "name": "Nhà ăn",
+     "sign": "CĂNG TIN 1"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-cang-tin-2",
+   "name": "Căng tin 2",
+   "cluster": "fpt",
+   "replaces": [
+    "w1143860955"
+   ],
+   "origin": {
+    "x": 5989,
+    "y": 4079
+   },
+   "rot": -129,
+   "parts": [
+    {
+     "id": "pmwxjcvlr2",
+     "x": 0,
+     "y": 0,
+     "w": 58.1,
+     "d": 30.5,
+     "r": 0,
+     "z": 0,
+     "h": 9,
+     "floors": 2,
+     "facade": "shop",
+     "roof": "hip",
+     "wall": "#fff3e0",
+     "trim": "#ff7a1a",
+     "roofColor": "#7f9bb3",
+     "name": "Nhà ăn",
+     "sign": "CĂNG TIN 2"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-delta",
+   "name": "Toà Delta",
+   "cluster": "fpt",
+   "replaces": [
+    "w1143860965"
+   ],
+   "origin": {
+    "x": 6265.5,
+    "y": 3923.3
+   },
+   "rot": -48,
+   "parts": [
+    {
+     "id": "pmwxjcvlty",
+     "x": 0,
+     "y": 13.5,
+     "w": 86.6,
+     "d": 17,
+     "r": 0,
+     "z": 0,
+     "h": 26,
+     "floors": 7,
+     "facade": "louver",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#e8574a",
+     "roofColor": "#d9dee2",
+     "name": "Khối trước",
+     "sign": "DELTA"
+    },
+    {
+     "id": "pmwxjcvltz",
+     "x": 0,
+     "y": -14.4,
+     "w": 86.6,
+     "d": 14.4,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "windows",
+     "roof": "solar",
+     "wall": "#f6f5ef",
+     "trim": "#e8574a",
+     "roofColor": "#d9dee2",
+     "name": "Khối sau"
+    },
+    {
+     "id": "pmwxjcvlt10",
+     "x": 0,
+     "y": -0.9,
+     "w": 19.4,
+     "d": 13.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "glass",
+     "roof": "flat",
+     "wall": "#f6f5ef",
+     "trim": "#e8574a",
+     "roofColor": "#eef1f3",
+     "name": "Cầu nối kính"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-a",
+   "name": "Ký túc xá Dom A",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534422"
+   ],
+   "origin": {
+    "x": 6271.9,
+    "y": 4078.9
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvls3",
+     "x": 0,
+     "y": 0,
+     "w": 59.3,
+     "d": 15.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#ff8a3d",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM A",
+     "signColor": "#ff8a3d"
+    },
+    {
+     "id": "pmwxjcvls4",
+     "x": -22.7,
+     "y": 9.1,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#ff8a3d",
+     "trim": "#ff8a3d",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-b",
+   "name": "Ký túc xá Dom B",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534423"
+   ],
+   "origin": {
+    "x": 6300.6,
+    "y": 4112.7
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvls5",
+     "x": 0,
+     "y": 0,
+     "w": 59.3,
+     "d": 15.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#3fb3a8",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM B",
+     "signColor": "#3fb3a8"
+    },
+    {
+     "id": "pmwxjcvls6",
+     "x": -22.7,
+     "y": 9.1,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#3fb3a8",
+     "trim": "#3fb3a8",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-c",
+   "name": "Ký túc xá Dom C",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534429"
+   ],
+   "origin": {
+    "x": 6268.8,
+    "y": 4133
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvlsb",
+     "x": 0,
+     "y": 0,
+     "w": 59.3,
+     "d": 15.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#3f9be0",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM C",
+     "signColor": "#3f9be0"
+    },
+    {
+     "id": "pmwxjcvlsc",
+     "x": -22.7,
+     "y": 9.1,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#3f9be0",
+     "trim": "#3f9be0",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-d",
+   "name": "Ký túc xá Dom D",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534430"
+   ],
+   "origin": {
+    "x": 6297.5,
+    "y": 4167.8
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvlsd",
+     "x": 0,
+     "y": 0,
+     "w": 59.3,
+     "d": 15.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#5fae37",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM D",
+     "signColor": "#5fae37"
+    },
+    {
+     "id": "pmwxjcvlse",
+     "x": -22.7,
+     "y": 9.1,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#5fae37",
+     "trim": "#5fae37",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-e",
+   "name": "Ký túc xá Dom E",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534425"
+   ],
+   "origin": {
+    "x": 6115.9,
+    "y": 4124.9
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvls9",
+     "x": 0,
+     "y": 0,
+     "w": 59.3,
+     "d": 15.5,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#e8577a",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM E",
+     "signColor": "#e8577a"
+    },
+    {
+     "id": "pmwxjcvlsa",
+     "x": -22.7,
+     "y": 9.1,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#e8577a",
+     "trim": "#e8577a",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-f",
+   "name": "Ký túc xá Dom F",
+   "cluster": "fpt",
+   "replaces": [
+    "w550534424"
+   ],
+   "origin": {
+    "x": 6141.2,
+    "y": 4159.6
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvls7",
+     "x": 0,
+     "y": 0,
+     "w": 53.6,
+     "d": 16.7,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#8a6be0",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM F",
+     "signColor": "#8a6be0"
+    },
+    {
+     "id": "pmwxjcvls8",
+     "x": -19.8,
+     "y": 9.7,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#8a6be0",
+     "trim": "#8a6be0",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-g",
+   "name": "Ký túc xá Dom G",
+   "cluster": "fpt",
+   "replaces": [
+    "w1143860959"
+   ],
+   "origin": {
+    "x": 6044.2,
+    "y": 4150.3
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvltu",
+     "x": 0,
+     "y": 0,
+     "w": 57.7,
+     "d": 14.3,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#f2b705",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM G",
+     "signColor": "#f2b705"
+    },
+    {
+     "id": "pmwxjcvltv",
+     "x": -21.8,
+     "y": 8.5,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#f2b705",
+     "trim": "#f2b705",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-dom-h",
+   "name": "Ký túc xá Dom H",
+   "cluster": "fpt",
+   "replaces": [
+    "w1143860960"
+   ],
+   "origin": {
+    "x": 6073.5,
+    "y": 4184.6
+   },
+   "rot": 0,
+   "parts": [
+    {
+     "id": "pmwxjcvltw",
+     "x": 0,
+     "y": 0,
+     "w": 58.5,
+     "d": 14.9,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "balcony",
+     "roof": "parapet",
+     "wall": "#fbf7ee",
+     "trim": "#d9483b",
+     "roofColor": "#b9c4cc",
+     "name": "Khối phòng",
+     "sign": "DOM H",
+     "signColor": "#d9483b"
+    },
+    {
+     "id": "pmwxjcvltx",
+     "x": -22.2,
+     "y": 8.8,
+     "w": 6,
+     "d": 3.2,
+     "r": 0,
+     "z": 0,
+     "h": 23.2,
+     "floors": 6,
+     "facade": "plain",
+     "roof": "flat",
+     "wall": "#d9483b",
+     "trim": "#d9483b",
+     "roofColor": "#e9e4d8",
+     "name": "Lõi thang"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-epsilon",
+   "name": "Toà Epsilon",
+   "cluster": "fpt",
+   "replaces": [
+    "w1442851243"
+   ],
+   "origin": {
+    "x": 6181.2,
+    "y": 3902.5
+   },
+   "rot": -69,
+   "parts": [
+    {
+     "id": "pmwxjcvlt11",
+     "x": 0,
+     "y": 17.4,
+     "w": 49.3,
+     "d": 12.9,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "grid",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#3f9be0",
+     "roofColor": "#d6dde3",
+     "name": "Cánh trước",
+     "sign": "EPSILON"
+    },
+    {
+     "id": "pmwxjcvlt12",
+     "x": 0,
+     "y": -17.4,
+     "w": 49.3,
+     "d": 12.9,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "grid",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#3f9be0",
+     "roofColor": "#d6dde3",
+     "name": "Cánh sau"
+    },
+    {
+     "id": "pmwxjcvlt13",
+     "x": -18.2,
+     "y": 0,
+     "w": 12.9,
+     "d": 22,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "windows",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#3f9be0",
+     "roofColor": "#d6dde3",
+     "name": "Cánh trái"
+    },
+    {
+     "id": "pmwxjcvlt14",
+     "x": 18.2,
+     "y": 0,
+     "w": 12.9,
+     "d": 22,
+     "r": 0,
+     "z": 0,
+     "h": 22.4,
+     "floors": 6,
+     "facade": "windows",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#3f9be0",
+     "roofColor": "#d6dde3",
+     "name": "Cánh phải"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  },
+  {
+   "id": "fpt-gamma",
+   "name": "Toà Gamma",
+   "cluster": "fpt",
+   "replaces": [
+    "w1143860954"
+   ],
+   "origin": {
+    "x": 6075.8,
+    "y": 4056.7
+   },
+   "rot": -38,
+   "parts": [
+    {
+     "id": "pmwxjcvltr",
+     "x": 0,
+     "y": 15.5,
+     "w": 48.3,
+     "d": 16,
+     "r": 0,
+     "z": 0,
+     "h": 18.8,
+     "floors": 5,
+     "facade": "windows",
+     "roof": "parapet",
+     "wall": "#f6f5ef",
+     "trim": "#3fae5a",
+     "roofColor": "#d6dde3",
+     "name": "Cánh trước",
+     "sign": "GAMMA"
+    },
+    {
+     "id": "pmwxjcvlts",
+     "x": -15.5,
+     "y": -8,
+     "w": 17.4,
+     "d": 31,
+     "r": 0,
+     "z": 0,
+     "h": 18.8,
+     "floors": 5,
+     "facade": "windows",
+     "roof": "solar",
+     "wall": "#f6f5ef",
+     "trim": "#3fae5a",
+     "roofColor": "#d6dde3",
+     "name": "Cánh bên"
+    },
+    {
+     "id": "pmwxjcvltt",
+     "x": 7.2,
+     "y": -2.4,
+     "w": 14.5,
+     "d": 14.1,
+     "r": 0,
+     "z": 0,
+     "h": 8,
+     "floors": 2,
+     "facade": "glass",
+     "roof": "garden",
+     "wall": "#f6f5ef",
+     "trim": "#3fae5a",
+     "roofColor": "#d6dde3",
+     "name": "Sảnh kính"
+    }
+   ],
+   "status": "draft",
+   "note": "Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối."
+  }
+ ]
+}

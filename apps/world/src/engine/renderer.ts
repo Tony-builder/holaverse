@@ -18,10 +18,21 @@ import { depthOrder, type DepthItem } from './depth';
 import { drawLabels, type PlacedLabel } from './labels';
 
 export interface DrawnObject extends DepthItem {
-  kind: 'building' | 'tree';
+  kind: 'building' | 'tree' | 'extra';
   id: string;
   b?: Building;
   t?: Tree;
+  /** Vật thể của lớp ngoài (ví dụ công trình lớp 2): tự vẽ và tự kiểm tra bấm trúng. */
+  draw?: (ctx: CanvasRenderingContext2D) => void;
+  hit?: (sx: number, sy: number) => boolean;
+}
+
+/**
+ * Lớp vật thể thêm vào (chưa phải dữ liệu của thế giới chính), ví dụ Xưởng
+ * công trình vẽ lớp 2 lên bản đồ để căn vị trí. Thế giới chính hiện chưa dùng.
+ */
+export interface ExtraLayer {
+  collect(cam: Camera, level: number): DrawnObject[];
 }
 
 export type Overlay = (ctx: CanvasRenderingContext2D, cam: Camera) => void;
@@ -43,6 +54,12 @@ export class Renderer {
   groundOverlays: Overlay[] = [];
   topOverlays: Overlay[] = [];
   showLabels = true;
+  /** Lớp vật thể thêm vào, vẽ chung thứ tự sâu với cây và nhà. */
+  extraLayers: ExtraLayer[] = [];
+  /** Độ đậm của nhà và cây của thế giới (giảm để làm nền mờ). */
+  worldAlpha = 1;
+  /** id toà nhà không vẽ (ví dụ đã có công trình lớp 2 thay chỗ). */
+  hidden = new Set<string>();
   /** Số cây tối đa vẽ dạng sprite trong một khung; quá thì tỉa bớt. */
   treeBudget = 5000;
   stats = { ms: 0, trees: 0, buildings: 0, level: 0, pending: 0 };
@@ -154,6 +171,7 @@ export class Renderer {
     const vis = (it: DrawnObject) => it.sx1 >= 0 && it.sy1 >= 0 && it.sx0 <= cam.width && it.sy0 <= cam.height;
 
     for (const bld of world.buildingIndex.query(q)) {
+      if (this.hidden.has(bld.id)) continue;
       const bb = bbox(bld.p);
       const top = topHeight(bld);
       let sx0 = Infinity;
@@ -213,11 +231,23 @@ export class Renderer {
       }
     }
 
+    for (const layer of this.extraLayers) {
+      for (const it of layer.collect(cam, this.level)) if (vis(it)) items.push(it);
+    }
+
     const order = depthOrder(items);
     const sel = this.selected;
     const pulse = 0.55 + 0.45 * Math.sin(now / 180);
     for (const i of order) {
       const it = items[i];
+      if (it.kind === 'extra') {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        it.draw?.(ctx);
+        this.drawn.push(it);
+        continue;
+      }
+      ctx.globalAlpha = this.worldAlpha;
       if (it.kind === 'building') {
         const bld = it.b!;
         const sp = buildingSprite(this.sprites, bld, this.buildingRev.get(bld.id) ?? 0, zd);
@@ -245,6 +275,7 @@ export class Renderer {
       }
       this.drawn.push(it);
     }
+    ctx.globalAlpha = 1;
     this.stats.trees = treeCount;
     this.stats.buildings = items.length - treeCount;
   }
@@ -255,6 +286,10 @@ export class Renderer {
     for (let i = this.drawn.length - 1; i >= 0; i--) {
       const it = this.drawn[i];
       if (sx < it.sx0 || sx > it.sx1 || sy < it.sy0 || sy > it.sy1) continue;
+      if (it.kind === 'extra') {
+        if (it.hit?.(sx, sy)) return it;
+        continue;
+      }
       if (it.kind === 'tree') {
         const t = it.t!;
         const [cx, cy] = this.cam.toScreen(t.x, t.y, TREE_HEIGHT[t.v] * t.s * 0.6);

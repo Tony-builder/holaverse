@@ -14,7 +14,8 @@
     "osm:fetch": "tsx scripts/osm/fetch.ts",
     "osm:build": "tsx scripts/osm/build.ts",
     "landcover": "tsx scripts/landcover/worldcover.ts",
-    "osm:pbf": "tsx scripts/osm/pbf.ts"
+    "osm:pbf": "tsx scripts/osm/pbf.ts",
+    "layers:seed": "tsx scripts/layers/seed-landmarks.ts"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.0",
