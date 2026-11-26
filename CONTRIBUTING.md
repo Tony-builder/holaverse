@@ -26,6 +26,7 @@ Tài liệu này dành cho mọi người viết code cho HolaVerse. Bản quy t
    | `agent/HV-…` | Prompt, model, tool, quyền của agent |
    | `hotfix/HV-…` | Sửa gấp trên production |
    | `refactor/`, `perf/`, `test/` + `HV-…` | Cải tiến kỹ thuật có mã việc |
+   | `chore/HV-…`, `docs/HV-…`, `ci/HV-…` | Việc lặt vặt, tài liệu, CI có mã việc trên Notion |
    | `chore/…`, `docs/…`, `deps/…`, `ci/…` | Việc lặt vặt không cần mã HV |
 
 3. Commit theo [Conventional Commits](https://www.conventionalcommits.org/), kèm mã việc:

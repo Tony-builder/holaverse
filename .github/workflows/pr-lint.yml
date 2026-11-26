@@ -24,14 +24,14 @@ jobs:
             dependabot/*) echo "Nhánh dependabot, bỏ qua."; exit 0 ;;
           esac
 
-          if printf '%s' "$BRANCH" | grep -Eq '^(feat|fix|agent|hotfix|refactor|perf|test)/HV-[0-9]+-[a-z0-9-]+$'; then
+          if printf '%s' "$BRANCH" | grep -Eq '^(feat|fix|agent|hotfix|refactor|perf|test|chore|docs|ci)/HV-[0-9]+-[a-z0-9-]+$'; then
             if ! printf '%s' "$TITLE" | grep -Eq '^\[HV-[0-9]+\] .+'; then
               echo "::error::Tiêu đề PR phải có dạng: [HV-123] Mô tả ngắn"; ok=0
             fi
           elif printf '%s' "$BRANCH" | grep -Eq '^(chore|docs|deps|ci)/[a-z0-9._-]+$'; then
             echo "Nhánh việc lặt vặt, không bắt buộc mã HV."
           else
-            echo "::error::Tên nhánh không đúng quy ước. Dùng feat/HV-123-mo-ta-ngan (hoặc fix/, agent/, hotfix/, refactor/, perf/, test/), hoặc chore/..., docs/..., deps/..., ci/... cho việc không có mã."
+            echo "::error::Tên nhánh không đúng quy ước. Dùng <loại>/HV-123-mo-ta-ngan (loại: feat, fix, agent, hotfix, refactor, perf, test, chore, docs, ci), hoặc chore/..., docs/..., deps/..., ci/... cho việc không có mã."
             ok=0
           fi
 

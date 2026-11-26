@@ -11,7 +11,7 @@ Bộ file này đưa quy trình code trên Notion (**SOP · Quy trình code**) v
 | `.github/labels.yml` | 21 nhãn: loại, ưu tiên, khu vực, rủi ro tool R2/R3 |
 | `.github/CODEOWNERS` | Tự gán người review; vùng nhạy cảm gán cả Founder và Tech Lead |
 | `.github/workflows/ci.yml` | Chặn file bí mật; tự nhận Node hoặc Python và chạy lint, typecheck, test, build |
-| `.github/workflows/pr-lint.yml` | Bắt buộc nhánh `feat/HV-123-…` và tiêu đề `[HV-123] …` |
+| `.github/workflows/pr-lint.yml` | Bắt buộc nhánh `<loại>/HV-123-…` và tiêu đề `[HV-123] …`; nhánh `chore/`, `docs/`, `deps/`, `ci/` không mã được miễn |
 | `.github/workflows/sensitive-review.yml` | PR chạm thanh toán, dữ liệu cá nhân, tool agent, hạ tầng, workflow cần tối đa 2 người duyệt; tự hạ theo số người có quyền ghi (không tính tác giả) |
 | `.github/workflows/notion-sync.yml` + `.github/scripts/notion-sync.mjs` | Mở PR → công việc sang **Chờ review** và ghi link PR; merge → **Xong** |
 | `.github/dependabot.yml` | Cập nhật thư viện hằng tuần (thứ Ba) |
@@ -42,6 +42,20 @@ Bộ file này đưa quy trình code trên Notion (**SOP · Quy trình code**) v
    Script hỏi Notion token và lưu thành secret `NOTION_TOKEN`; token không nằm trong file nào.
 
 5. Commit thay đổi `CODEOWNERS` mà script vừa điền tên, qua một PR đầu tiên, ví dụ nhánh `chore/codeowners`.
+
+## Trạng thái repo Tony-builder/holaverse (26/11/2026)
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Repo private, bộ quy trình trên `main` | Xong |
+| Chỉ squash merge, tự xoá nhánh sau merge, gợi ý cập nhật nhánh PR | Xong |
+| 21 nhãn chuẩn | Xong (còn 9 nhãn mặc định của GitHub, có thể xoá) |
+| Biến `NOTION_TASKS_DB_ID` | Xong |
+| Dependency graph, Dependabot alerts, malware alerts, security updates | Xong |
+| Luật bảo vệ `main`: bắt buộc PR, check CI + PR lint + Sensitive review, nhánh cập nhật, giải quyết hội thoại, lịch sử thẳng, áp dụng cả admin, cấm force push và xoá | Đã tạo, **chưa có hiệu lực** cho tới khi tài khoản lên GitHub Pro |
+| Secret `NOTION_TOKEN` | Founder tự thêm (token không đi qua người khác) |
+
+Thêm secret: [Settings → Secrets and variables → Actions → New repository secret](https://github.com/Tony-builder/holaverse/settings/secrets/actions/new), tên `NOTION_TOKEN`.
 
 ## Hai lưu ý
 
