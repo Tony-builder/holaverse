@@ -4,5 +4,5 @@ contact_links:
     url: https://app.notion.com/p/423acf902d968134ba4ae2c9b46b8c22
     about: Công việc HV-xxx, sprint và OKR nằm trên Notion. GitHub Issues chỉ dùng cho lỗi và đề xuất kỹ thuật.
   - name: Báo lỗ hổng bảo mật
-    url: https://github.com/OWNER/REPO/security/advisories/new
-    about: Không mở issue công khai cho lỗ hổng bảo mật. Báo riêng qua đây.
+    url: https://github.com/Tony-builder/holaverse/blob/main/SECURITY.md
+    about: Không mở issue cho lỗ hổng bảo mật. Báo riêng cho Founder theo SECURITY.md.

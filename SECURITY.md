@@ -2,7 +2,7 @@
 
 ## Báo lỗ hổng
 
-Vui lòng **không** mở issue công khai. Báo riêng qua tab **Security → Report a vulnerability** của repo này, hoặc email cho Founder: `security@holaverse.vn` (thay bằng địa chỉ thật).
+Vui lòng **không** mở issue. Báo riêng cho Founder qua tin nhắn trực tiếp hoặc email `security@holaverse.vn` (thay bằng địa chỉ thật khi có tên miền). Khi repo chuyển sang public, dùng thêm tab **Security → Report a vulnerability**.
 
 Nội dung nên có: mô tả, các bước tái hiện, mức ảnh hưởng bạn đánh giá. Không truy cập, sửa hay xoá dữ liệu của người khác khi thử.
 

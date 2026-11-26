@@ -43,7 +43,7 @@ cd "$ROOT"
 say() { printf '\n== %s\n' "$*"; }
 warn() { printf '  ! %s\n' "$*" >&2; }
 
-gh auth status >/dev/null 2>&1 || { echo "Chạy 'gh auth login' trước." >&2; exit 1; }
+gh api "repos/$REPO" --jq .full_name >/dev/null 2>&1 || { echo "Không truy cập được $REPO. Chạy 'gh auth login' (cần quyền admin repo) rồi thử lại." >&2; exit 1; }
 
 # 1. Điền tài khoản vào CODEOWNERS và link báo lỗ hổng
 say "Cập nhật CODEOWNERS và ISSUE_TEMPLATE/config.yml"
