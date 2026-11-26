@@ -52,7 +52,7 @@ Cây và **nhà minh hoạ** không lưu trong file: mỗi ô tự quyết có c
 
 ## Việc tiếp theo gợi ý
 
-- Thêm toà nhà ĐH FPT đúng hình (Alpha, Beta, Gamma, Delta, Dom A–H) vào `edits.json` hoặc lớp landmark có model riêng.
+- ~~Thêm toà nhà ĐH FPT đúng hình~~: đang làm ở lớp 2, sửa trong Xưởng công trình ([xuong-cong-trinh.md](xuong-cong-trinh.md)), chưa gộp vào thế giới.
 - Đồ thị đường (`roads.json`) → tìm đường cho shipper theo đường thật, thay cho A* trên lưới ô.
 - Lớp agent (sinh viên, shipper) dùng cùng `Camera` và `depthOrder`.
 - Kiểm thử hiệu năng trên điện thoại tầm trung; nếu cần, chuyển lớp vật thể sang WebGL.

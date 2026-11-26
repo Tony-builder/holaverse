@@ -25,6 +25,16 @@ npm run dev     # http://localhost:5173
 - Sửa bản đồ không cần code: [docs/world/huong-dan-sua-ban-do.md](docs/world/huong-dan-sua-ban-do.md)
 - Kiến trúc và quyết định: [docs/world/kien-truc-ban-do.md](docs/world/kien-truc-ban-do.md)
 
+## Xưởng công trình (apps/studio)
+
+Nơi riêng để dựng lớp 2: các toà có kiến trúc riêng (Alpha, Beta, Dom…) ghép từ nhiều khối, xoay 4 hướng, đặt lên bản đồ Hòa Lạc. Thế giới chính **chưa** đọc lớp này cho tới khi team duyệt và gộp.
+
+```bash
+npm run studio  # http://localhost:5174
+```
+
+Hướng dẫn và cách gộp: [docs/world/xuong-cong-trinh.md](docs/world/xuong-cong-trinh.md)
+
 ## Bắt đầu
 
 1. Đọc [CONTRIBUTING.md](CONTRIBUTING.md): nhánh, commit, review, Definition of Done, phát hành.
