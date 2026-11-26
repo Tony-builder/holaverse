@@ -39,7 +39,7 @@ Tài liệu này dành cho mọi người viết code cho HolaVerse. Bản quy t
 5. CI phải xanh (lint, typecheck, test, build) và **PR lint** phải đạt.
 6. Review:
    - Code thường: 1 người duyệt.
-   - Chạm thanh toán, dữ liệu cá nhân, quyền tool của agent, hạ tầng, workflow: 2 người duyệt (có Tech Lead). Check **Sensitive review** chặn merge cho tới khi đủ.
+   - Chạm thanh toán, dữ liệu cá nhân, quyền tool của agent, hạ tầng, workflow: 2 người duyệt (có Tech Lead). Check **Sensitive review** chặn merge cho tới khi đủ. Khi đội còn ít hơn 3 người có quyền ghi, check tự hạ xuống số người duyệt thực có (không tính tác giả).
    - Người review phản hồi trong 1 ngày làm việc. Có thể dùng Claude Code để review sơ bộ, nhưng người vẫn là người approve.
 7. **Squash merge**, nhánh tự xoá. Notion sync chuyển công việc sang **Xong**.
 

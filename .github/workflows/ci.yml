@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.detect.outputs.node == 'true'
         with:
-          node-version: 20
+          node-version: 24
       - name: Cài đặt (Node)
         if: steps.detect.outputs.node == 'true'
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi

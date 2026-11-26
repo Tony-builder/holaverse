@@ -1,8 +1,11 @@
 name: Sensitive review
 
 # PR chạm vào thanh toán, dữ liệu cá nhân, quyền tool của agent, hạ tầng hoặc workflow
-# cần ít nhất 2 người duyệt (không tính tác giả). Đặt job này là required check
-# khi đội có từ 2 reviewer trở lên.
+# cần người duyệt không phải tác giả. Số người cần = min(2, số người có quyền ghi
+# không tính tác giả và bot), nên luật tự chặt dần khi đội lớn lên:
+#   - Founder làm một mình, tự mở PR  -> 0 người: đạt, kèm cảnh báo
+#   - PR của Dependabot hoặc thành viên -> Founder (hoặc Tech Lead) phải duyệt
+#   - Đội từ 3 người có quyền ghi       -> 2 người duyệt
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -20,6 +23,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/github-script@v7
+        env:
+          MAX_APPROVALS: "2"
         with:
           script: |
             // Sửa danh sách này khi cấu trúc repo thay đổi.
@@ -36,8 +41,11 @@ jobs:
               /^\.github\/workflows\//,
               /^\.github\/CODEOWNERS$/,
             ];
+            const MAX = Number(process.env.MAX_APPROVALS || 2);
             const pr = context.payload.pull_request;
+            const author = pr.user.login;
             const { owner, repo } = context.repo;
+            const isBot = (login) => /\[bot\]$/.test(login);
 
             const files = await github.paginate(github.rest.pulls.listFiles, {
               owner, repo, pull_number: pr.number, per_page: 100,
@@ -47,20 +55,45 @@ jobs:
               core.info("PR không chạm vùng nhạy cảm. Đạt.");
               return;
             }
+            core.info(`File nhạy cảm: ${hits.slice(0, 20).join(", ")}${hits.length > 20 ? " ..." : ""}`);
+
+            // Ai có thể duyệt: người có quyền ghi, không phải tác giả, không phải bot.
+            let eligible = null;
+            try {
+              const collaborators = await github.paginate(github.rest.repos.listCollaborators, {
+                owner, repo, affiliation: "all", per_page: 100,
+              });
+              eligible = new Set(
+                collaborators
+                  .filter(c => c.permissions && (c.permissions.push || c.permissions.maintain || c.permissions.admin))
+                  .map(c => c.login)
+                  .filter(l => l !== author && !isBot(l))
+              );
+            } catch (err) {
+              core.warning(`Không đọc được danh sách người có quyền (${err.status || err.message}); áp dụng mức ${MAX} người duyệt.`);
+            }
+            const required = eligible ? Math.min(MAX, eligible.size) : MAX;
 
             const reviews = await github.paginate(github.rest.pulls.listReviews, {
               owner, repo, pull_number: pr.number, per_page: 100,
             });
             const latest = new Map();
             for (const r of reviews) {
-              if (!r.user || r.user.login === pr.user.login) continue;
+              if (!r.user || r.user.login === author) continue;
               if (r.state === "COMMENTED" || r.state === "PENDING") continue;
               latest.set(r.user.login, r.state);
             }
-            const approvers = [...latest].filter(([, s]) => s === "APPROVED").map(([u]) => u);
+            const approvers = [...latest]
+              .filter(([u, s]) => s === "APPROVED" && (!eligible || eligible.has(u)))
+              .map(([u]) => u);
 
-            core.info(`File nhạy cảm: ${hits.slice(0, 20).join(", ")}${hits.length > 20 ? " ..." : ""}`);
-            core.info(`Người đã duyệt: ${approvers.join(", ") || "(chưa có)"}`);
-            if (approvers.length < 2) {
-              core.setFailed(`PR chạm vùng nhạy cảm nên cần 2 người duyệt (có Tech Lead). Hiện có ${approvers.length}.`);
+            core.info(`Người có thể duyệt: ${eligible ? ([...eligible].join(", ") || "(chưa có ai ngoài tác giả)") : "(không rõ)"}`);
+            core.info(`Cần ${required} người duyệt. Đã duyệt: ${approvers.join(", ") || "(chưa có)"}`);
+
+            if (required === 0) {
+              core.warning("PR chạm vùng nhạy cảm nhưng repo chưa có người duyệt thứ hai. Đạt tạm thời; khi có Tech Lead, luật tự yêu cầu người duyệt.");
+              return;
+            }
+            if (approvers.length < required) {
+              core.setFailed(`PR chạm vùng nhạy cảm nên cần ${required} người duyệt. Hiện có ${approvers.length}.`);
             }
