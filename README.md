@@ -12,6 +12,19 @@ Thế giới isometric của Hòa Lạc, nơi mỗi sinh viên có một agent (
 | Code, review, CI | Repo này |
 | Lỗi và đề xuất kỹ thuật | [Issues](../../issues/new/choose) (dùng mẫu có sẵn) |
 
+## Thế giới Hòa Lạc (apps/world)
+
+Lớp nền bản đồ isometric kiểu Clash of Clans: 13 × 9,4 km, lưới 5 m gắn GPS, dữ liệu OpenStreetMap + ảnh vệ tinh ESA WorldCover, có trình sửa bản đồ cho cả team.
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+```
+
+- Code và cách sửa màu, mẫu nhà: [apps/world/README.md](apps/world/README.md)
+- Sửa bản đồ không cần code: [docs/world/huong-dan-sua-ban-do.md](docs/world/huong-dan-sua-ban-do.md)
+- Kiến trúc và quyết định: [docs/world/kien-truc-ban-do.md](docs/world/kien-truc-ban-do.md)
+
 ## Bắt đầu
 
 1. Đọc [CONTRIBUTING.md](CONTRIBUTING.md): nhánh, commit, review, Definition of Done, phát hành.

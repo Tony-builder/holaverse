@@ -30,3 +30,6 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Dữ liệu bản đồ thô (tải lại bằng npm run osm:fetch / landcover)
+apps/world/data/
