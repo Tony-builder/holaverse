@@ -15,6 +15,7 @@ import { minRect, landmarkBBox } from '../../world/src/landmarks/geometry';
 import {
   FACADES,
   ROOFS,
+  SHAPES,
   STATUS_NAME,
   defaultPart,
   newPartId,
@@ -24,6 +25,7 @@ import {
   type LandmarkStatus,
   type Part,
   type Roof,
+  type Shape,
 } from '../../world/src/landmarks/types';
 import { ModelView } from './model-view';
 import { MapView, type MapPick } from './map-view';
@@ -36,6 +38,9 @@ const SEED_URL = 'worlds/hoalac/layers/landmarks.json';
 const FPT_CENTER = { x: 6239, y: 4028 };
 const autoH = (floors: number) => Math.round((floors * FLOOR + 0.8) * 10) / 10;
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Tên hiển thị của các cụm công trình. */
+const CLUSTER_NAME: Record<string, string> = { fpt: 'ĐH FPT', vnu: 'ĐHQG Hà Nội', khac: 'Khác' };
 
 const SWATCH = {
   wall: ['#f6f5ef', '#fbf7ee', '#fff3e0', '#e9e4d8', '#c9ced3', '#6b7178', '#5b6168', '#d9b48a'],
@@ -596,7 +601,7 @@ export class Studio {
     }
     const out: HTMLElement[] = [];
     for (const [cluster, items] of groups) {
-      out.push(h('div', { class: 'grp' }, cluster === 'fpt' ? 'ĐH FPT' : cluster || 'Khác', h('small', {}, String(items.length))));
+      out.push(h('div', { class: 'grp' }, CLUSTER_NAME[cluster] ?? (cluster || 'Khác'), h('small', {}, String(items.length))));
       for (const lm of items) {
         const meta = this.store.metaOf(lm.id);
         const who = this.store.shared && meta.by ? ` · ${this.store.nameOf(meta.by)}` : '';
@@ -851,14 +856,20 @@ export class Studio {
       h('div', { class: 'grid2' },
         this.num('Tâm dọc', 'p-x', p.x, 0.5, (v) => this.editPart('Dời khối', (q) => (q.x = v), 'x'), 'm'),
         this.num('Tâm ngang', 'p-y', p.y, 0.5, (v) => this.editPart('Dời khối', (q) => (q.y = v), 'y'), 'm'),
-        this.num('Dài', 'p-w', p.w, 0.5, (v) => this.editPart('Đổi cỡ khối', (q) => (q.w = Math.max(0.5, v)), 'w'), 'm'),
+        this.num(p.shape === 'round' ? 'Đường kính (dài)' : 'Dài', 'p-w', p.w, 0.5, (v) => this.editPart('Đổi cỡ khối', (q) => (q.w = Math.max(0.5, v)), 'w'), 'm'),
         this.num('Sâu', 'p-d', p.d, 0.5, (v) => this.editPart('Đổi cỡ khối', (q) => (q.d = Math.max(0.5, v)), 'd'), 'm'),
         this.num('Số tầng', 'p-floors', p.floors, 1, floorsChange),
         this.num('Cao tường', 'p-h', p.h, 0.1, (v) => this.editPart('Đổi chiều cao', (q) => (q.h = Math.max(0.3, v)), 'h'), 'm'),
         this.num('Đặt cao (chân)', 'p-z', p.z, 0.1, (v) => this.editPart('Đổi cao độ chân', (q) => (q.z = Math.max(0, v)), 'z'), 'm'),
         this.num('Xoay riêng', 'p-r', p.r, 1, (v) => this.editPart('Xoay khối', (q) => (q.r = v), 'r'), '°'),
       ),
-      sel('Mặt đứng', 'p-facade', p.facade, FACADES, (v) => this.editPart('Đổi mặt đứng', (q) => (q.facade = v))),
+      h('div', { class: 'grid2' },
+        sel<Shape>('Hình khối', 'p-shape', p.shape ?? 'box', SHAPES, (v) => this.editPart('Đổi hình khối', (q) => {
+          if (v === 'round') q.shape = 'round';
+          else delete q.shape;
+        })),
+        sel('Mặt đứng', 'p-facade', p.facade, FACADES, (v) => this.editPart('Đổi mặt đứng', (q) => (q.facade = v))),
+      ),
       sel('Mái', 'p-roof', p.roof, ROOFS, (v) => this.editPart('Đổi mái', (q) => (q.roof = v))),
       this.color('Màu tường', 'p-wall', p.wall, SWATCH.wall, (v) => this.editPart('Đổi màu tường', (q) => (q.wall = v), 'wall'), (v) => this.previewPart((q) => (q.wall = v))),
       this.color('Màu nhấn (viền, lam, ban công)', 'p-trim', p.trim, SWATCH.trim, (v) => this.editPart('Đổi màu nhấn', (q) => (q.trim = v), 'trim'), (v) => this.previewPart((q) => (q.trim = v))),

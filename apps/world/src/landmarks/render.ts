@@ -10,7 +10,7 @@ import { KX, KY, KZ } from '../engine/iso';
 import { shade } from '../engine/sprites';
 import { offsetPolygon } from '../engine/buildings';
 import type { Landmark, Part } from './types';
-import { partCorners, roofRise, type Pt } from './geometry';
+import { partCorners, roofRise, type Pt, partOutline, ROUND_SIDES } from './geometry';
 
 export interface View {
   /** Bản đồ (m) → hệ nhìn (m). Xoay góc nhìn bằng hàm này. */
@@ -51,8 +51,11 @@ const GREEN = ['#4caf3b', '#5cbf45', '#6cc94c', '#3e9e34'];
 
 interface Geo {
   p: Part;
-  /** Góc khối trong hệ nhìn. */
+  /** Góc hộp bao khối trong hệ nhìn (A B C D). */
   c: Pt[];
+  /** Đường bao chân khối trong hệ nhìn (4 góc, hoặc 24 cạnh với khối trụ). */
+  o: Pt[];
+  round: boolean;
   x0: number;
   y0: number;
   x1: number;
@@ -64,9 +67,11 @@ interface Geo {
 function geos(lm: Landmark, V: View): Geo[] {
   return lm.parts.map((p) => {
     const c = partCorners(lm, p).map(([x, y]) => V.view(x, y));
+    const round = p.shape === 'round';
+    const o = round ? partOutline(lm, p).map(([x, y]) => V.view(x, y)) : c;
     const xs = c.map((q) => q[0]);
     const ys = c.map((q) => q[1]);
-    return { p, c, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), z0: p.z, z1: p.z + p.h };
+    return { p, c, o, round, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), z0: p.z, z1: p.z + p.h };
   });
 }
 
@@ -151,12 +156,12 @@ function drawShadow(ctx: CanvasRenderingContext2D, gs: Geo[], V: View) {
     const top = g.z1 + (g.p.roof === 'gable' || g.p.roof === 'hip' ? roofRise(g.p) * 0.6 : 0);
     const dx = top * 0.55;
     const dy = top * 0.18;
-    const base = g.c.map(([x, y]) => V.screen(x, y, 0));
-    const off = g.c.map(([x, y]) => V.screen(x + dx, y + dy, 0));
+    const base = g.o.map(([x, y]) => V.screen(x, y, 0));
+    const off = g.o.map(([x, y]) => V.screen(x + dx, y + dy, 0));
     add(base);
     add(off);
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
+    for (let i = 0; i < base.length; i++) {
+      const j = (i + 1) % base.length;
       add([base[i], base[j], off[j], off[i]]);
     }
   }
@@ -170,12 +175,12 @@ function outlinePart(ctx: CanvasRenderingContext2D, g: Geo, V: View) {
   ctx.strokeStyle = '#ffe14d';
   ctx.lineWidth = 3;
   ctx.setLineDash([7, 5]);
-  poly(ctx, g.c.map((q) => S(q, g.z0)));
+  poly(ctx, g.o.map((q) => S(q, g.z0)));
   ctx.stroke();
-  poly(ctx, g.c.map((q) => S(q, g.z1)));
+  poly(ctx, g.o.map((q) => S(q, g.z1)));
   ctx.stroke();
   ctx.beginPath();
-  for (const q of g.c) {
+  for (const q of g.round ? sideExtremes(g.o) : g.o) {
     const a = S(q, g.z0);
     const b = S(q, g.z1);
     ctx.moveTo(a[0], a[1]);
@@ -196,17 +201,34 @@ interface Face {
   idx: number;
 }
 
+/** Hai điểm trái/phải ngoài cùng của đường bao trên màn hình (viền đứng của khối trụ). */
+function sideExtremes(o: Pt[]): Pt[] {
+  let lo = o[0];
+  let hi = o[0];
+  for (const q of o) {
+    if (q[0] - q[1] < lo[0] - lo[1]) lo = q;
+    if (q[0] - q[1] > hi[0] - hi[1]) hi = q;
+  }
+  return [lo, hi];
+}
+
 function drawPart(ctx: CanvasRenderingContext2D, g: Geo, V: View) {
-  const { p, c } = g;
+  const { p } = g;
+  const c = g.o;
+  const n = c.length;
   const S = (q: Pt, z: number) => V.screen(q[0], q[1], z);
   const s = V.scale;
   const line = Math.max(0.6, Math.min(1.6, s * 0.06));
-  const mx = (c[0][0] + c[2][0]) / 2;
-  const my = (c[0][1] + c[2][1]) / 2;
+  let mx = 0;
+  let my = 0;
+  for (const q of c) {
+    mx += q[0] / n;
+    my += q[1] / n;
+  }
   const faces: (Face & { depth: number })[] = [];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < n; i++) {
     const a = c[i];
-    const b = c[(i + 1) % 4];
+    const b = c[(i + 1) % n];
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const len = Math.hypot(dx, dy) || 1;
@@ -233,11 +255,39 @@ function drawPart(ctx: CanvasRenderingContext2D, g: Geo, V: View) {
       ctx.fill();
     }
     if (s >= 1.2) facade(ctx, p, fc, g, S, s);
-    poly(ctx, q);
     ctx.strokeStyle = 'rgba(60,40,30,0.55)';
     ctx.lineWidth = line;
+    if (g.round) {
+      // Trụ tròn: chỉ viền chân và đỉnh, không kẻ mép từng mặt.
+      ctx.beginPath();
+      ctx.moveTo(q[0][0], q[0][1]);
+      ctx.lineTo(q[1][0], q[1][1]);
+      ctx.moveTo(q[2][0], q[2][1]);
+      ctx.lineTo(q[3][0], q[3][1]);
+      ctx.stroke();
+    } else {
+      poly(ctx, q);
+      ctx.stroke();
+      if (fc.idx === 2 && p.sign && s >= 1.5) sign(ctx, p, fc, g, S);
+    }
+  }
+  if (g.round && faces.length) {
+    ctx.beginPath();
+    for (const e of sideExtremes(c)) {
+      const u = S(e, g.z0);
+      const v = S(e, g.z1);
+      ctx.moveTo(u[0], u[1]);
+      ctx.lineTo(v[0], v[1]);
+    }
     ctx.stroke();
-    if (fc.idx === 2 && p.sign && s >= 1.5) sign(ctx, p, fc, g, S);
+    // Biển tên trên dây cung phía trước (qua 3 mặt giữa).
+    const front = ROUND_SIDES / 4;
+    const fc = faces.find((f) => f.idx === front);
+    if (fc && p.sign && s >= 1.5) {
+      const a = c[front - 1];
+      const b = c[front + 2];
+      sign(ctx, p, { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]), f: fc.f, idx: 2 }, g, S);
+    }
   }
   roof(ctx, g, S, s, line);
 }
@@ -514,10 +564,12 @@ function sign(ctx: CanvasRenderingContext2D, p: Part, fc: Face, g: Geo, S: SFn) 
 // ---------- Mái ----------
 
 function roof(ctx: CanvasRenderingContext2D, g: Geo, S: SFn, s: number, line: number) {
-  const { p, c } = g;
+  const { p } = g;
+  const c = g.o;
   const z = g.z1;
   if (p.roof === 'gable' || p.roof === 'hip') {
-    pitched(ctx, g, S, line);
+    if (g.round) cone(ctx, g, S, line);
+    else pitched(ctx, g, S, line);
     return;
   }
   const top = c.map((q) => S(q, z));
@@ -543,10 +595,22 @@ function roof(ctx: CanvasRenderingContext2D, g: Geo, S: SFn, s: number, line: nu
   ctx.fillStyle = p.roof === 'garden' ? '#86c95a' : p.roofColor;
   ctx.fill();
 
-  // Lưới trong lòng mái: hàng pin, luống cây.
-  const A = innerPts[0];
-  const B = innerPts[1];
-  const D = innerPts[3];
+  // Lưới trong lòng mái: hàng pin, luống cây. Khối trụ: lưới theo hộp bao, cắt theo lòng mái tròn.
+  let gridPts = innerPts;
+  if (g.round) {
+    const box: number[] = [];
+    for (const q of g.c) box.push(q[0], q[1]);
+    const ib = offsetPolygon(box, inset);
+    if (!ib) return;
+    gridPts = [];
+    for (let i = 0; i < ib.length; i += 2) gridPts.push([ib[i], ib[i + 1]]);
+    ctx.save();
+    poly(ctx, innerPts.map((q) => S(q, zf)));
+    ctx.clip();
+  }
+  const A = gridPts[0];
+  const B = gridPts[1];
+  const D = gridPts[3];
   const lu = Math.hypot(B[0] - A[0], B[1] - A[1]);
   const lv = Math.hypot(D[0] - A[0], D[1] - A[1]);
   const at = (u: number, v: number): Pt => [A[0] + (B[0] - A[0]) * u + (D[0] - A[0]) * v, A[1] + (B[1] - A[1]) * u + (D[1] - A[1]) * v];
@@ -597,6 +661,49 @@ function roof(ctx: CanvasRenderingContext2D, g: Geo, S: SFn, s: number, line: nu
       ctx.strokeRect(bx - w / 2, by - w * 0.9, w, w * 0.7);
     }
   }
+  if (g.round) ctx.restore();
+}
+
+/** Mái nón cho khối trụ: các mặt tam giác từ mép mái lên đỉnh giữa. */
+function cone(ctx: CanvasRenderingContext2D, g: Geo, S: SFn, line: number) {
+  const { p } = g;
+  const o = g.o;
+  const z = g.z1;
+  const zr = z + roofRise(p);
+  let cx = 0;
+  let cy = 0;
+  for (const q of o) {
+    cx += q[0] / o.length;
+    cy += q[1] / o.length;
+  }
+  const apex = S([cx, cy], zr);
+  const tris = o.map((a, i) => {
+    const b = o[(i + 1) % o.length];
+    const mx = (a[0] + b[0]) / 2 - cx;
+    const my = (a[1] + b[1]) / 2 - cy;
+    const d = Math.hypot(mx, my) || 1;
+    return { a, b, depth: a[0] + a[1] + b[0] + b[1], f: 0.86 + 0.16 * ((my - mx) / d) };
+  });
+  tris.sort((u, v) => u.depth - v.depth);
+  for (const t of tris) {
+    const pa = S(t.a, z);
+    const pb = S(t.b, z);
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.lineTo(apex[0], apex[1]);
+    ctx.closePath();
+    ctx.fillStyle = shade(p.roofColor, t.f);
+    ctx.fill();
+    // Đường nếp mảnh để thấy mái gấp nếp.
+    ctx.strokeStyle = shade(p.roofColor, t.f * 0.9);
+    ctx.lineWidth = line * 0.6;
+    ctx.stroke();
+  }
+  poly(ctx, o.map((q) => S(q, z)));
+  ctx.strokeStyle = 'rgba(60,30,20,0.6)';
+  ctx.lineWidth = line;
+  ctx.stroke();
 }
 
 function pitched(ctx: CanvasRenderingContext2D, g: Geo, S: SFn, line: number) {

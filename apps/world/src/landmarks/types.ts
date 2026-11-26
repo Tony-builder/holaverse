@@ -33,9 +33,15 @@ export type Roof =
   | 'gable' // mái dốc hai mái
   | 'hip'; // mái dốc bốn mái
 
+export type Shape =
+  | 'box' // hình hộp
+  | 'round'; // trụ tròn (bầu dục nếu dài ≠ sâu), ví dụ nhà đa năng hình trống
+
 export interface Part {
   id: string;
   name?: string;
+  /** Hình khối; mặc định hộp. */
+  shape?: Shape;
   /** Tâm khối theo trục công trình (m). */
   x: number;
   y: number;
@@ -109,6 +115,11 @@ export const ROOFS: { key: Roof; name: string }[] = [
   { key: 'hip', name: 'Dốc 4 mái' },
 ];
 
+export const SHAPES: { key: Shape; name: string }[] = [
+  { key: 'box', name: 'Hộp' },
+  { key: 'round', name: 'Trụ tròn' },
+];
+
 export const STATUS_NAME: Record<LandmarkStatus, string> = { draft: 'Nháp', review: 'Chờ duyệt', done: 'Đã duyệt' };
 
 let seq = 0;
@@ -163,6 +174,7 @@ export function parsePart(raw: unknown): Part | null {
     trim: color(r.trim, '#ff8a3d'),
     roofColor: color(r.roofColor, '#dfe4e8'),
   };
+  if (r.shape === 'round') p.shape = 'round';
   if (typeof r.name === 'string' && r.name) p.name = r.name.slice(0, 80);
   if (typeof r.sign === 'string' && r.sign) p.sign = r.sign.slice(0, 40);
   if (r.signColor) p.signColor = color(r.signColor, '#ffffff');

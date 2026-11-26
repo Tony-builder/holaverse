@@ -68,9 +68,30 @@ Mỗi công trình là một file con trong `landmarks.json`:
 
 Trong Claude, mỗi công trình là một tài liệu `landmarks/<id>` (trường `json`), ảnh chung của cụm ở `clusters/<cụm>`.
 
+## Cụm ĐHQGHN tại Hòa Lạc (cụm `vnu`)
+
+12 công trình mới của ĐHQGHN, dựng theo ảnh trên không đăng ngày 18/6/2026 (CafeBiz) và tin của ĐHQGHN, vị trí lấy từ OSM (11/2026). Mã nguồn: `apps/world/scripts/layers/vnu.ts`.
+
+| Công trình | Nguồn vị trí | Ghi chú |
+|---|---|---|
+| Tòa nhà Trung tâm điều hành | 3 chân đế OSM (đang xây) | Tháp 12 tầng ~52 m + 3 khối thấp nối hành lang cầu; khối thứ tư đặt theo ảnh |
+| Giảng đường HT1, HT2, HT2A (Zone 4) | Chân đế OSM, tách thành khối | Trắng + đỏ đất nung, mái pin mặt trời |
+| Giảng đường HT3, HT4 (Zone 3) | Ranh giới công trường OSM | 8 tầng, ~43.000 m² sàn; vị trí từng khối là phỏng đoán |
+| Trường ĐH Công nghệ GĐ1 | Ranh giới trường trên OSM | Nhà đa năng hình trống (khối trụ), 5 khối 2–6 tầng, 2 nhà xưởng; cách xếp là phỏng đoán |
+| Ký túc xá B1, B2, C1, nhà ăn B4, C4 | Chân đế OSM | B2 11 tầng; mái đỏ hồng |
+
+Chưa dựng vì chưa rõ vị trí: Trung tâm Thư viện và Tri thức số, khu giảng đường VNC2, Trung tâm Thực hành 4.0 (đều đang xây).
+
+![Trường ĐH Công nghệ trên bản đồ Xưởng](anh/xuong-vnu.jpg)
+
+### Khối trụ và tách chân đế
+
+- Khối có thể là **hộp** hoặc **trụ tròn** (`shape: "round"`, dài = sâu là hình tròn, khác nhau là bầu dục). Trụ vẽ thành lăng trụ 24 cạnh, mái `hip`/`gable` thành mái nón.
+- `rectParts()` (geometry.ts) tách chân đế chữ L, U, H của OSM thành các khối hộp theo trục toà, dùng cho HT1, HT2, ký túc xá.
+
 ## Bản phác ban đầu
 
-`npm run layers:seed -w @holaverse/world` dựng 15 toà FPT từ chân đế OSM (hình chữ nhật nhỏ nhất bao chân đế, xoay để mặt trước nhìn về phía người xem) và ghép khối theo ảnh trên không. **Ghi đè** `layers/landmarks.json`, chỉ dùng khi làm lại từ đầu. Số tầng, màu là phỏng đoán: cần đối chiếu ảnh 4 góc (HV-13).
+`npm run layers:seed -w @holaverse/world` dựng 15 toà FPT và 12 công trình ĐHQGHN từ chân đế OSM (hình chữ nhật nhỏ nhất bao chân đế, xoay để mặt trước nhìn về phía người xem) và ghép khối theo ảnh trên không. **Ghi đè** `layers/landmarks.json`, chỉ dùng khi làm lại từ đầu. Số tầng, màu là phỏng đoán: cần đối chiếu ảnh 4 góc (HV-13).
 
 ## Gộp vào thế giới chính (việc sau, chưa làm)
 

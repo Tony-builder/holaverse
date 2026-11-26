@@ -39,8 +39,69 @@ export function partCorners(lm: Landmark, p: Part): Pt[] {
   });
 }
 
+/** Số cạnh dùng để vẽ khối trụ tròn. */
+export const ROUND_SIDES = 24;
+
+/**
+ * Đường bao chân khối trên bản đồ: 4 góc với khối hộp, đa giác 24 cạnh với khối
+ * trụ (bán trục w/2, d/2). Đỉnh của trụ lệch nửa bước để cạnh số ROUND_SIDES/4
+ * nằm đúng mặt trước (phía y dương của khối).
+ */
+export function partOutline(lm: Landmark, p: Part): Pt[] {
+  if (p.shape !== 'round') return partCorners(lm, p);
+  const out: Pt[] = [];
+  for (let k = 0; k < ROUND_SIDES; k++) {
+    const t = ((k - 0.5) / ROUND_SIDES) * Math.PI * 2;
+    const [lx, ly] = rotate((Math.cos(t) * p.w) / 2, (Math.sin(t) * p.d) / 2, p.r);
+    out.push(toWorld(lm, p.x + lx, p.y + ly));
+  }
+  return out;
+}
+
+/**
+ * Tách chân đế gần vuông góc (chữ L, U, T…) thành các hình chữ nhật theo trục
+ * cho trước, để dựng toà OSM thành nhiều khối hộp đúng hình.
+ * `poly`: [x0,y0,x1,y1,…] toạ độ bản đồ; trả về hình chữ nhật theo trục riêng
+ * (tâm x, y; dài w theo x; sâu d theo y), gốc ở (cx, cy), xoay `deg`.
+ * Cạnh xiên được xấp xỉ bằng bậc thang theo các mức y của đỉnh.
+ */
+export function rectParts(poly: number[], cx: number, cy: number, deg: number, minSize = 1.5): { x: number; y: number; w: number; d: number }[] {
+  const pts: Pt[] = [];
+  for (let i = 0; i < poly.length; i += 2) pts.push(rotate(poly[i] - cx, poly[i + 1] - cy, -deg));
+  // Gom các mức y gần nhau (sai số vẽ tay trên OSM).
+  const tol = 0.9;
+  const ys = pts.map((q) => q[1]).sort((a, b) => a - b);
+  const levels: number[] = [];
+  for (const y of ys) if (!levels.length || y - levels[levels.length - 1] > tol) levels.push(y);
+  const slabs: { x0: number; x1: number; y0: number; y1: number }[] = [];
+  for (let i = 0; i + 1 < levels.length; i++) {
+    const y0 = levels[i];
+    const y1 = levels[i + 1];
+    const ym = (y0 + y1) / 2;
+    const xs: number[] = [];
+    for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+      const [xa, ya] = pts[a];
+      const [xb, yb] = pts[b];
+      if (ya > ym !== yb > ym) xs.push(xa + ((ym - ya) * (xb - xa)) / (yb - ya));
+    }
+    xs.sort((u, v) => u - v);
+    for (let k = 0; k + 1 < xs.length; k += 2) slabs.push({ x0: xs[k], x1: xs[k + 1], y0, y1 });
+  }
+  // Nối các dải liền nhau cùng bề ngang thành một khối.
+  const merged: typeof slabs = [];
+  for (const s of slabs) {
+    const m = merged.find((q) => Math.abs(q.y1 - s.y0) < 0.01 && Math.abs(q.x0 - s.x0) < tol && Math.abs(q.x1 - s.x1) < tol);
+    if (m) m.y1 = s.y1;
+    else merged.push({ ...s });
+  }
+  return merged
+    .filter((q) => q.x1 - q.x0 >= minSize && q.y1 - q.y0 >= minSize)
+    .map((q) => ({ x: (q.x0 + q.x1) / 2, y: (q.y0 + q.y1) / 2, w: q.x1 - q.x0, d: q.y1 - q.y0 }));
+}
+
 /** Chiều cao phần mái nhô lên trên tường. */
 export function roofRise(p: Part): number {
+  if (p.shape === 'round' && (p.roof === 'gable' || p.roof === 'hip')) return Math.max(1, Math.min(9, Math.min(p.w, p.d) * 0.18));
   if (p.roof === 'gable' || p.roof === 'hip') return Math.max(1, Math.min(5, Math.min(p.w, p.d) * 0.33));
   if (p.roof === 'garden') return 1.4;
   return 0.8;

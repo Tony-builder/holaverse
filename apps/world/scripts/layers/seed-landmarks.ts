@@ -1,5 +1,6 @@
 /**
- * Phác lớp công trình (layer 2) cho ĐH FPT từ chân đế OpenStreetMap.
+ * Phác lớp công trình (layer 2): ĐH FPT và các công trình mới của ĐHQGHN (vnu.ts),
+ * từ chân đế OpenStreetMap và ảnh.
  *
  *   npm run layers:seed -w @holaverse/world
  *
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import type { Building } from '../../src/world/types';
 import { minRect } from '../../src/landmarks/geometry';
 import { defaultPart, type Landmark, type LandmarksFile, type Part } from '../../src/landmarks/types';
+import { vnuLandmarks } from './vnu';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const worldDir = resolve(here, '../../public/worlds/hoalac');
@@ -119,8 +121,9 @@ for (const b of buildings) {
   const fy = [-Math.sin((rot * Math.PI) / 180), Math.cos((rot * Math.PI) / 180)];
   if (fy[0] + fy[1] < 0) rot += 180;
   rot = Math.round((((rot + 180) % 360) + 360) % 360 - 180);
-  const parts = spec.make(r.w, r.d).map((o) => {
-    const p = defaultPart(o);
+  const parts = spec.make(r.w, r.d).map((o, i) => {
+    // Mã khối cố định để chạy lại không đổi file vô cớ.
+    const p = defaultPart({ ...o, id: `${spec.id}-${i + 1}` });
     if (o.h === undefined) p.h = Math.round((p.floors * FLOOR + 0.8) * 10) / 10;
     for (const k of ['x', 'y', 'w', 'd', 'h'] as const) p[k] = Math.round(p[k] * 10) / 10;
     return p;
@@ -137,6 +140,7 @@ for (const b of buildings) {
     note: 'Bản phác từ chân đế OpenStreetMap và ảnh trên không của bản đồ trường. Cần đối chiếu ảnh 4 góc (HV-13): số tầng, màu, hình khối.',
   });
 }
+landmarks.push(...vnuLandmarks(buildings));
 landmarks.sort((a, b) => a.id.localeCompare(b.id));
 const file: LandmarksFile = { version: 1, world: 'hoalac', layer: 'landmarks', landmarks };
 mkdirSync(join(worldDir, 'layers'), { recursive: true });

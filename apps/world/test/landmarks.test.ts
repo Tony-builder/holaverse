@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { landmarkBBox, minRect, partCorners, toLocal, toWorld } from '../src/landmarks/geometry';
+import { landmarkBBox, minRect, partCorners, partOutline, rectParts, ROUND_SIDES, toLocal, toWorld } from '../src/landmarks/geometry';
 import { defaultPart, parseLandmark, parseLandmarksFile, type Landmark } from '../src/landmarks/types';
 
 const base: Landmark = { id: 't', name: 'T', cluster: 'fpt', replaces: [], origin: { x: 100, y: 200 }, rot: 30, status: 'draft', parts: [defaultPart({ id: 'p', w: 20, d: 10 })] };
@@ -33,7 +33,36 @@ describe('Lớp công trình: hình học', () => {
   });
 });
 
+describe('Lớp công trình: khối trụ và tách chân đế', () => {
+  it('khối trụ có 24 cạnh, mọi đỉnh cách tâm đúng bán kính', () => {
+    const p = defaultPart({ id: 'r', shape: 'round', x: 5, y: -3, w: 40, d: 40 });
+    const lm = { ...base, parts: [p] };
+    const o = partOutline(lm, p);
+    expect(o).toHaveLength(ROUND_SIDES);
+    const [cx, cy] = toWorld(lm, 5, -3);
+    for (const [x, y] of o) expect(Math.hypot(x - cx, y - cy)).toBeCloseTo(20, 6);
+    // Khối hộp vẫn là 4 góc.
+    expect(partOutline(base, base.parts[0])).toHaveLength(4);
+  });
+
+  it('tách chân đế chữ L thành hai hình chữ nhật đúng diện tích', () => {
+    // Chữ L: 30×10 nằm ngang + 10×20 thêm phía dưới bên trái, xoay 25°.
+    const local: [number, number][] = [[0, 0], [30, 0], [30, 10], [10, 10], [10, 30], [0, 30]];
+    const deg = 25;
+    const a = (deg * Math.PI) / 180;
+    const poly = local.flatMap(([x, y]) => [100 + x * Math.cos(a) - y * Math.sin(a), 200 + x * Math.sin(a) + y * Math.cos(a)]);
+    const rects = rectParts(poly, 100, 200, deg);
+    expect(rects).toHaveLength(2);
+    const area = rects.reduce((s, r) => s + r.w * r.d, 0);
+    expect(area).toBeCloseTo(30 * 10 + 10 * 20, 3);
+  });
+});
+
 describe('Lớp công trình: đọc dữ liệu ngoài', () => {
+  it('chỉ nhận hình khối biết trước', () => {
+    expect(parseLandmark({ id: 'x', parts: [{ id: 'a', shape: 'round' }, { id: 'b', shape: 'sphere' }] })!.parts.map((p) => p.shape)).toEqual(['round', undefined]);
+  });
+
   it('bỏ link ảnh không an toàn, kẹp số, sửa màu sai', () => {
     const lm = parseLandmark({
       id: 'x', name: 'X', origin: { x: 1, y: 2 }, rot: 0,
@@ -54,16 +83,22 @@ describe('Lớp công trình: đọc dữ liệu ngoài', () => {
     expect(() => parseLandmarksFile({ world: 'khac', landmarks: [] }, 'hoalac')).toThrow();
   });
 
-  it('bản phác FPT trong repo đọc được và đủ 15 toà', () => {
+  it('bản phác trong repo đọc được: 15 toà FPT, 12 công trình ĐHQGHN', () => {
     const raw = JSON.parse(readFileSync(new URL('../public/worlds/hoalac/layers/landmarks.json', import.meta.url), 'utf8'));
     const f = parseLandmarksFile(raw, 'hoalac');
-    expect(f.landmarks).toHaveLength(15);
+    const fpt = f.landmarks.filter((l) => l.cluster === 'fpt');
+    const vnu = f.landmarks.filter((l) => l.cluster === 'vnu');
+    expect(fpt).toHaveLength(15);
+    expect(vnu).toHaveLength(12);
     const ids = new Set(f.landmarks.map((l) => l.id));
-    for (const id of ['fpt-alpha', 'fpt-beta', 'fpt-gamma', 'fpt-delta', 'fpt-epsilon', 'fpt-dom-a', 'fpt-dom-h']) expect(ids.has(id)).toBe(true);
+    for (const id of ['fpt-alpha', 'fpt-beta', 'fpt-gamma', 'fpt-delta', 'fpt-epsilon', 'fpt-dom-a', 'fpt-dom-h', 'vnu-nha-dieu-hanh', 'vnu-uet', 'vnu-ht3', 'vnu-ktx-b2']) expect(ids.has(id)).toBe(true);
+    for (const l of fpt) expect(l.replaces.length).toBeGreaterThan(0);
     for (const l of f.landmarks) {
-      expect(l.replaces.length).toBeGreaterThan(0);
       expect(l.parts.length).toBeGreaterThan(0);
+      // Mã khối cố định và không trùng trong một công trình.
+      expect(new Set(l.parts.map((p) => p.id)).size).toBe(l.parts.length);
     }
+    expect(f.landmarks.find((l) => l.id === 'vnu-uet')!.parts.some((p) => p.shape === 'round')).toBe(true);
   });
 
   it('thế giới chính chưa đọc lớp công trình', () => {
