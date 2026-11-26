@@ -103,8 +103,8 @@ if ! gh api "repos/$REPO/branches/main" >/dev/null 2>&1; then
 fi
 
 if [[ $SOLO -eq 1 ]]; then
-  APPROVALS=0; CODEOWNER_REVIEW=false; CHECKS='"CI","PR lint"'
-  echo "  Chế độ solo: bắt buộc PR + CI, chưa đòi người duyệt."
+  APPROVALS=0; CODEOWNER_REVIEW=false; CHECKS='"CI","PR lint","Sensitive review"'
+  echo "  Chế độ solo: bắt buộc PR + CI; chỉ PR nhạy cảm của người khác (kể cả Dependabot) cần Founder duyệt."
 else
   APPROVALS=1; CODEOWNER_REVIEW=true; CHECKS='"CI","PR lint","Sensitive review"'
   echo "  Chế độ đội: 1 người duyệt, code owner review, vùng nhạy cảm cần 2."

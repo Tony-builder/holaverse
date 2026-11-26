@@ -12,7 +12,7 @@ Bộ file này đưa quy trình code trên Notion (**SOP · Quy trình code**) v
 | `.github/CODEOWNERS` | Tự gán người review; vùng nhạy cảm gán cả Founder và Tech Lead |
 | `.github/workflows/ci.yml` | Chặn file bí mật; tự nhận Node hoặc Python và chạy lint, typecheck, test, build |
 | `.github/workflows/pr-lint.yml` | Bắt buộc nhánh `feat/HV-123-…` và tiêu đề `[HV-123] …` |
-| `.github/workflows/sensitive-review.yml` | PR chạm thanh toán, dữ liệu cá nhân, tool agent, hạ tầng cần 2 người duyệt |
+| `.github/workflows/sensitive-review.yml` | PR chạm thanh toán, dữ liệu cá nhân, tool agent, hạ tầng, workflow cần tối đa 2 người duyệt; tự hạ theo số người có quyền ghi (không tính tác giả) |
 | `.github/workflows/notion-sync.yml` + `.github/scripts/notion-sync.mjs` | Mở PR → công việc sang **Chờ review** và ghi link PR; merge → **Xong** |
 | `.github/dependabot.yml` | Cập nhật thư viện hằng tuần (thứ Ba) |
 | `CONTRIBUTING.md` | Quy tắc cho developer: nhánh, commit, review, Definition of Done, phát hành |
@@ -46,7 +46,7 @@ Bộ file này đưa quy trình code trên Notion (**SOP · Quy trình code**) v
 ## Hai lưu ý
 
 - **Repo private trên gói GitHub Free không có bảo vệ nhánh.** Sinh viên nhận GitHub Pro miễn phí qua GitHub Student Developer Pack; khi đó script chạy được đầy đủ.
-- **Chế độ `--solo`:** GitHub không cho tự duyệt PR của chính mình, nên khi chỉ có một người, script chỉ bắt buộc PR + CI. Chạy lại không có `--solo` ngay khi Tech Lead vào để bật 1 người duyệt, code owner review và check **Sensitive review**.
+- **Chế độ `--solo`:** GitHub không cho tự duyệt PR của chính mình, nên khi chỉ có một người, script không đòi người duyệt cho PR thường. **Sensitive review** vẫn bắt buộc: PR của chính Founder qua kèm cảnh báo, còn PR của Dependabot hay người khác chạm vùng nhạy cảm cần Founder duyệt. Chạy lại không có `--solo` ngay khi Tech Lead vào để bật 1 người duyệt và code owner review.
 
 ## Notion sync hoạt động thế nào
 
