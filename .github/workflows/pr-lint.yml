@@ -1,0 +1,39 @@
+name: PR lint
+
+# Bắt buộc tiêu đề "[HV-123] Mô tả" và tên nhánh "feat/HV-123-mo-ta".
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PR lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Kiểm tra tiêu đề và tên nhánh
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          ok=1
+          case "$BRANCH" in
+            dependabot/*) echo "Nhánh dependabot, bỏ qua."; exit 0 ;;
+          esac
+
+          if printf '%s' "$BRANCH" | grep -Eq '^(feat|fix|agent|hotfix|refactor|perf|test)/HV-[0-9]+-[a-z0-9-]+$'; then
+            if ! printf '%s' "$TITLE" | grep -Eq '^\[HV-[0-9]+\] .+'; then
+              echo "::error::Tiêu đề PR phải có dạng: [HV-123] Mô tả ngắn"; ok=0
+            fi
+          elif printf '%s' "$BRANCH" | grep -Eq '^(chore|docs|deps|ci)/[a-z0-9._-]+$'; then
+            echo "Nhánh việc lặt vặt, không bắt buộc mã HV."
+          else
+            echo "::error::Tên nhánh không đúng quy ước. Dùng feat/HV-123-mo-ta-ngan (hoặc fix/, agent/, hotfix/, refactor/, perf/, test/), hoặc chore/..., docs/..., deps/..., ci/... cho việc không có mã."
+            ok=0
+          fi
+
+          [ "$ok" = 1 ] && echo "Đạt quy ước."
+          [ "$ok" = 1 ]

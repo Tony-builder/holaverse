@@ -1,0 +1,43 @@
+name: Notion sync
+
+# Ghi link PR vào công việc HV-xxx trên Notion và chuyển trạng thái.
+# Cần: secret NOTION_TOKEN (integration đã được kết nối với database Công việc)
+#      variable NOTION_TASKS_DB_ID
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft, edited, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notion-sync-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Notion sync
+    # PR từ fork không có secret; bỏ qua cho an toàn.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cập nhật Notion
+        run: node .github/scripts/notion-sync.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_TASKS_DB_ID: ${{ vars.NOTION_TASKS_DB_ID }}
+          # Truyền qua env để tránh chèn lệnh từ tiêu đề/nội dung PR.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}

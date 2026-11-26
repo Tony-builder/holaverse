@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Giao việc và theo dõi tiến độ (Notion · HolaVerse HQ)
+    url: https://app.notion.com/p/423acf902d968134ba4ae2c9b46b8c22
+    about: Công việc HV-xxx, sprint và OKR nằm trên Notion. GitHub Issues chỉ dùng cho lỗi và đề xuất kỹ thuật.
+  - name: Báo lỗ hổng bảo mật
+    url: https://github.com/OWNER/REPO/security/advisories/new
+    about: Không mở issue công khai cho lỗ hổng bảo mật. Báo riêng qua đây.

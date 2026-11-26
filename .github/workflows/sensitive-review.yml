@@ -1,0 +1,66 @@
+name: Sensitive review
+
+# PR chạm vào thanh toán, dữ liệu cá nhân, quyền tool của agent, hạ tầng hoặc workflow
+# cần ít nhất 2 người duyệt (không tính tác giả). Đặt job này là required check
+# khi đội có từ 2 reviewer trở lên.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: Sensitive review
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // Sửa danh sách này khi cấu trúc repo thay đổi.
+            const SENSITIVE = [
+              /(^|\/)payments?\//i,
+              /(^|\/)billing\//i,
+              /(^|\/)wallet\//i,
+              /(^|\/)pii\//i,
+              /(^|\/)auth\//i,
+              /(^|\/)migrations?\//i,
+              /^agents\/.*\/tools\//i,
+              /^agents\/.*permission/i,
+              /^infra\//i,
+              /^\.github\/workflows\//,
+              /^\.github\/CODEOWNERS$/,
+            ];
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const hits = files.map(f => f.filename).filter(n => SENSITIVE.some(r => r.test(n)));
+            if (hits.length === 0) {
+              core.info("PR không chạm vùng nhạy cảm. Đạt.");
+              return;
+            }
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const latest = new Map();
+            for (const r of reviews) {
+              if (!r.user || r.user.login === pr.user.login) continue;
+              if (r.state === "COMMENTED" || r.state === "PENDING") continue;
+              latest.set(r.user.login, r.state);
+            }
+            const approvers = [...latest].filter(([, s]) => s === "APPROVED").map(([u]) => u);
+
+            core.info(`File nhạy cảm: ${hits.slice(0, 20).join(", ")}${hits.length > 20 ? " ..." : ""}`);
+            core.info(`Người đã duyệt: ${approvers.join(", ") || "(chưa có)"}`);
+            if (approvers.length < 2) {
+              core.setFailed(`PR chạm vùng nhạy cảm nên cần 2 người duyệt (có Tech Lead). Hiện có ${approvers.length}.`);
+            }

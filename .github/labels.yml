@@ -1,0 +1,66 @@
+# Nhãn chuẩn của repo. scripts/setup-repo.sh tạo hoặc cập nhật theo file này.
+# Mỗi nhãn gồm đúng 3 dòng: name, color (hex, không có #), description.
+
+- name: type:feature
+  color: "1D76DB"
+  description: Tính năng mới
+- name: type:bug
+  color: "D73A4A"
+  description: Lỗi
+- name: type:agent-change
+  color: "8E44AD"
+  description: Thay đổi prompt, model, tool hoặc quyền của agent
+- name: type:chore
+  color: "BFBFBF"
+  description: Việc kỹ thuật lặt vặt, refactor, CI
+- name: deps
+  color: "0366D6"
+  description: Cập nhật thư viện
+- name: P0
+  color: "B60205"
+  description: Sống còn, xử lý ngay
+- name: P1
+  color: "D93F0B"
+  description: Cao
+- name: P2
+  color: "FBCA04"
+  description: Trung bình
+- name: P3
+  color: "C5DEF5"
+  description: Thấp
+- name: area:map
+  color: "0E8A16"
+  description: Bản đồ isometric, tài sản đồ hoạ
+- name: area:order
+  color: "5319E7"
+  description: Vòng đặt món, lõi giao dịch
+- name: area:payments
+  color: "B60205"
+  description: Thanh toán, đối soát (vùng nhạy cảm)
+- name: area:agents
+  color: "8E44AD"
+  description: Agent và AgentOps
+- name: area:housing
+  color: "006B75"
+  description: Nhà trọ, tìm phòng
+- name: area:ops-tools
+  color: "C2E0C6"
+  description: Công cụ cho quán, shipper, CSKH
+- name: area:infra
+  color: "5A5A5A"
+  description: Hạ tầng, deploy, giám sát
+- name: risk:R2
+  color: "F9D0C4"
+  description: Tool tác động người dùng hoặc đối tác
+- name: risk:R3
+  color: "E99695"
+  description: Tool chạm tiền, pháp lý, dữ liệu cá nhân
+- name: needs-founder
+  color: "FEF2C0"
+  description: Cần Founder quyết định hoặc duyệt deploy
+- name: blocked
+  color: "000000"
+  description: Đang bị chặn, ghi rõ chặn bởi gì
+- name: good-first-task
+  color: "7057FF"
+  description: Phù hợp cho thành viên mới tuần đầu

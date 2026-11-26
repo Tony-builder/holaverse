@@ -1,0 +1,58 @@
+name: Báo lỗi
+description: Có gì đó chạy sai
+title: "[Lỗi] "
+labels: ["type:bug"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Mức độ
+      description: Theo SOP Xử lý sự cố
+      options:
+        - P0 · Trừ tiền sai, lộ dữ liệu, toàn hệ thống ngừng
+        - P1 · Một chức năng chính hỏng (đặt món, quán nhận đơn, bản đồ)
+        - P2 · Lỗi có cách tránh tạm thời
+        - P3 · Lỗi nhỏ, giao diện
+    validations:
+      required: true
+  - type: checkboxes
+    id: money
+    attributes:
+      label: Ảnh hưởng
+      options:
+        - label: Có liên quan tới tiền hoặc thanh toán
+        - label: Có liên quan tới dữ liệu cá nhân
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì xảy ra
+      placeholder: Mô tả ngắn, kèm ảnh chụp hoặc video nếu có
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      placeholder: |
+        1. Mở ...
+        2. Bấm ...
+        3. Thấy ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả mong đợi
+  - type: input
+    id: env
+    attributes:
+      label: Môi trường
+      placeholder: production / staging · trình duyệt · thiết bị · phiên bản app
+  - type: input
+    id: notion
+    attributes:
+      label: Mã công việc Notion (nếu đã có)
+      placeholder: HV-123
+  - type: markdown
+    attributes:
+      value: "Không dán số điện thoại, địa chỉ hay thông tin thanh toán thật của người dùng vào issue."

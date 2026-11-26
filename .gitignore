@@ -1,0 +1,32 @@
+# Bí mật
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Dữ liệu thật không bao giờ vào repo
+data/real/
+exports/
+
+# Hệ thống
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,61 @@
+name: Thay đổi agent
+description: Sửa prompt, đổi model, thêm tool hoặc đổi quyền của một agent
+title: "[Agent] "
+labels: ["type:agent-change"]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: "W1 · Buddy"
+    validations:
+      required: true
+  - type: checkboxes
+    id: kind
+    attributes:
+      label: Loại thay đổi
+      options:
+        - label: Prompt
+        - label: Model
+        - label: Thêm hoặc sửa tool
+        - label: Đổi quyền hoặc mức tự chủ
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Lớp rủi ro cao nhất của tool bị ảnh hưởng
+      options:
+        - R0 · Chỉ đọc
+        - R1 · Ghi nội bộ, đảo ngược được
+        - R2 · Tác động người dùng hoặc đối tác
+        - R3 · Tiền, pháp lý, dữ liệu cá nhân (luôn qua hộp duyệt của người)
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Vì sao cần thay đổi
+      description: Ca lỗi, điểm eval, phản hồi người dùng, chi phí
+    validations:
+      required: true
+  - type: textarea
+    id: eval
+    attributes:
+      label: Kế hoạch đánh giá
+      placeholder: Bộ eval sẽ chạy, ngưỡng đạt, chạy thử 5% trong bao lâu
+    validations:
+      required: true
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Cách quay lui
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Xác nhận
+      options:
+        - label: Agent không có đường nào để trừ tiền khi người dùng chưa xác nhận
+          required: true
+        - label: Với R2/R3 sẽ chạy Kiểm toán an toàn và xin Founder duyệt trước khi lên 100%
+          required: true

@@ -1,0 +1,16 @@
+# Người được tự động yêu cầu review theo đường dẫn.
+# scripts/setup-repo.sh thay FOUNDER_GH và TECHLEAD_GH bằng tài khoản GitHub thật.
+# Dòng sau cùng khớp sẽ thắng.
+
+*                       @FOUNDER_GH @TECHLEAD_GH
+
+# Vùng nhạy cảm: thanh toán, dữ liệu cá nhân, quyền agent, hạ tầng
+**/payments/            @FOUNDER_GH @TECHLEAD_GH
+**/billing/             @FOUNDER_GH @TECHLEAD_GH
+**/pii/                 @FOUNDER_GH @TECHLEAD_GH
+**/auth/                @FOUNDER_GH @TECHLEAD_GH
+/agents/**/tools/       @FOUNDER_GH @TECHLEAD_GH
+/infra/                 @FOUNDER_GH @TECHLEAD_GH
+
+# Quy trình và tự động hoá của repo
+/.github/               @FOUNDER_GH

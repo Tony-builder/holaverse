@@ -1,0 +1,39 @@
+name: Đề xuất tính năng
+description: Ý tưởng cho sản phẩm hoặc công cụ nội bộ
+title: "[Tính năng] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề
+      description: Ai đang gặp vấn đề gì? Bằng chứng (số liệu, phản hồi của sinh viên hoặc chủ quán)?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Đề xuất
+    validations:
+      required: true
+  - type: input
+    id: kr
+    attributes:
+      label: Phục vụ KR nào
+      placeholder: "KR1.2 · ≥ 95% đơn thử thành công"
+  - type: textarea
+    id: done
+    attributes:
+      label: Tiêu chí xong
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Ngoài phạm vi
+  - type: markdown
+    attributes:
+      value: "Việc được duyệt sẽ thành công việc HV-xxx trên Notion. Notion là nơi duy nhất để giao việc."
