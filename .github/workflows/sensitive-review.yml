@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         env:
           MAX_APPROVALS: "2"
         with:
