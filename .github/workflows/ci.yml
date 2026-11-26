@@ -35,7 +35,7 @@ jobs:
           if [ -f pyproject.toml ] || [ -f requirements.txt ]; then echo "python=true" >> "$GITHUB_OUTPUT"; else echo "python=false" >> "$GITHUB_OUTPUT"; fi
 
       # ---- Node / TypeScript ----
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.detect.outputs.node == 'true'
         with:
           node-version: 24
