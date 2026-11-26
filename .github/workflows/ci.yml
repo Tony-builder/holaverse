@@ -56,7 +56,7 @@ jobs:
         run: npm run build --if-present
 
       # ---- Python (agent, script dữ liệu) ----
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.detect.outputs.python == 'true'
         with:
           python-version: "3.12"
