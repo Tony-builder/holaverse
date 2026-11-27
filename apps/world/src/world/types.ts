@@ -32,6 +32,37 @@ export interface WorldMeta {
     water: string;
     edits: string;
   };
+  /** Dòng phụ dưới tên khu (ví dụ các trường, viện trong khu). */
+  subtitle?: string;
+  /**
+   * Khu được cắt ra từ một thế giới lớn hơn: toạ độ trong khu = toạ độ thế giới gốc − offset.
+   * Dùng để gộp dữ liệu viết theo bản đồ gốc (ví dụ công trình lớp 2 theo Hòa Lạc).
+   */
+  parent?: { id: string; offset: { x: number; y: number } };
+  /**
+   * Viền đảo [x0, y0, x1, y1, ...] mét: khu được vẽ như một hòn đảo nổi có vách đất,
+   * ngoài viền là trời. Bỏ trống thì vẽ cả hình chữ nhật như trước.
+   */
+  island?: number[];
+}
+
+/** Danh sách khu của bản đồ (worlds/index.json). */
+export interface ZoneEntry {
+  id: string;
+  name: string;
+  subtitle?: string;
+  /** Thư mục dữ liệu, tương đối với worlds/ (ví dụ "fpt/"). */
+  path: string;
+  /** Kích thước khu, mét. */
+  width: number;
+  height: number;
+  buildings: number;
+}
+
+export interface ZoneIndex {
+  version: 1;
+  default: string;
+  zones: ZoneEntry[];
 }
 
 export type RoadClass =

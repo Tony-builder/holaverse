@@ -1,3 +1,5 @@
+import { rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
@@ -10,4 +12,15 @@ export default defineConfig({
     chunkSizeWarningLimit: 900,
   },
   server: { host: true },
+  plugins: [
+    {
+      // Thế giới chỉ mở các khu trường (worlds/<khu>/); bản đồ Hòa Lạc đầy đủ là dữ liệu nguồn
+      // để cắt khu và cho Xưởng công trình, không cần đóng gói vào bản build.
+      name: 'bo-ban-do-hoa-lac-day-du',
+      apply: 'build',
+      closeBundle() {
+        rmSync(fileURLToPath(new URL('./dist/worlds/hoalac', import.meta.url)), { recursive: true, force: true });
+      },
+    },
+  ],
 });

@@ -1,6 +1,10 @@
 # apps/world · Lớp nền bản đồ Hòa Lạc
 
-Thế giới isometric kiểu Clash of Clans dựng từ dữ liệu thật của Hòa Lạc: 13 × 9,4 km, lưới ô 5 m gắn GPS, có trình sửa bản đồ ngay trong trình duyệt để cả team cùng chỉnh.
+Thế giới isometric kiểu Clash of Clans dựng từ dữ liệu thật của Hòa Lạc, lưới ô 5 m gắn GPS, có trình sửa bản đồ ngay trong trình duyệt để cả team cùng chỉnh.
+
+Thế giới mở theo **khu trường đại học**: mỗi khu là một hòn đảo nổi cắt ra từ bản đồ Hòa Lạc 13 × 9,4 km (khu ĐH FPT 1,5 × 1,07 km, khu ĐHQGHN 2,65 × 1,45 km). Xem [docs/world/khu-truong.md](../../docs/world/khu-truong.md).
+
+![Khu ĐH FPT](../../docs/world/anh/khu-fpt.jpg)
 
 ![ĐH FPT và làng Tân Xã trên lớp nền](../../docs/world/anh/hoalac-fpt.jpg)
 
@@ -53,6 +57,7 @@ Lưu file là trang dev tự tải lại.
 npm run osm:fetch     # tải OSM mới nhất về data/osm/ (không commit)
 npm run landcover     # đọc ảnh WorldCover trong data/landcover/ (xem đầu file scripts/landcover/worldcover.ts)
 npm run osm:build     # dựng lại public/worlds/hoalac/
+npm run zones:build   # cắt lại các khu trường (public/worlds/<khu>/) từ bản đồ Hòa Lạc
 ```
 
 Quy tắc đổi thẻ OSM sang loại đất, cấp đường, loại nhà nằm ở `scripts/osm/classify.ts`. Vùng bản đồ ở `scripts/osm/region.ts`.

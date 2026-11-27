@@ -1,6 +1,38 @@
 import { makeColorToKind } from './kinds';
 import { parseEdits, type EditsFile } from './edits';
-import type { Building, Place, Road, Waterway, WorldData, WorldMeta } from './types';
+import type { Building, Place, Road, Waterway, WorldData, WorldMeta, ZoneEntry, ZoneIndex } from './types';
+
+/** Đọc danh sách khu (worlds/index.json); không có thì null (dùng bản đồ Hòa Lạc đầy đủ). */
+export async function loadZoneIndex(base: string): Promise<ZoneIndex | null> {
+  const idx = await getJson<ZoneIndex | null>(new URL('index.json', new URL(base, document.baseURI)).toString(), null);
+  return idx && Array.isArray(idx.zones) && idx.zones.length ? idx : null;
+}
+
+const ZONE_KEY = 'holaverse:zone';
+
+/** Chọn khu: theo #khu=… hoặc ?khu=… trên địa chỉ, rồi khu mở lần trước, rồi khu mặc định. */
+export function pickZone(idx: ZoneIndex | null, loc: { hash: string; search: string }): ZoneEntry | null {
+  if (!idx) return null;
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(ZONE_KEY);
+  } catch {
+    /* trình duyệt chặn bộ nhớ */
+  }
+  const want = new URLSearchParams(loc.hash.replace(/^#/, '')).get('khu') ?? new URLSearchParams(loc.search).get('khu') ?? last ?? idx.default;
+  const z = idx.zones.find((q) => q.id === want) ?? idx.zones.find((q) => q.id === idx.default) ?? idx.zones[0];
+  rememberZone(z.id);
+  return z;
+}
+
+/** Nhớ khu đang xem cho lần mở sau (bỏ qua nếu trình duyệt chặn bộ nhớ). */
+export function rememberZone(id: string) {
+  try {
+    localStorage.setItem(ZONE_KEY, id);
+  } catch {
+    /* bỏ qua */
+  }
+}
 
 /** Tải một thế giới từ thư mục `base` (ví dụ "worlds/hoalac/"). */
 export async function loadWorld(base: string, onProgress?: (msg: string) => void): Promise<{ data: WorldData; edits: EditsFile }> {

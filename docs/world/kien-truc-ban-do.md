@@ -9,6 +9,10 @@ Tài liệu cho developer. Hướng dẫn cho người dùng trình sửa: [huon
 - GPS ↔ mét: `src/world/geo.ts`, phép chiếu phẳng quanh vùng (sai số dưới 1 m trên 13 km). Vị trí GPS thật của shipper, quán, nhà trọ đi qua đây để lên bản đồ.
 - Isometric 2:1 (`src/engine/iso.ts`): `isoX = (x − y)·6,4`, `isoY = (x + y)·3,2 − z·7,2` px ở zoom 1. Một ô 5 m là hình thoi 64 × 32 px. Hướng bắc chỉ lên trên bên phải.
 
+## Khu trường đại học
+
+Thế giới không mở cả bản đồ Hòa Lạc nữa mà mở từng khu (đảo nổi) cắt từ nó: `public/worlds/index.json` liệt kê khu, mỗi khu một thư mục `public/worlds/<khu>/` cùng định dạng dưới đây, thêm `parent.offset` (toạ độ khu = toạ độ Hòa Lạc − offset) và `island` (viền đảo). Chi tiết: [khu-truong.md](khu-truong.md).
+
 ## Ba lớp dữ liệu
 
 ```
@@ -55,4 +59,5 @@ Cây và **nhà minh hoạ** không lưu trong file: mỗi ô tự quyết có c
 - ~~Thêm toà nhà ĐH FPT đúng hình~~: đang làm ở lớp 2, sửa trong Xưởng công trình ([xuong-cong-trinh.md](xuong-cong-trinh.md)), chưa gộp vào thế giới.
 - Đồ thị đường (`roads.json`) → tìm đường cho shipper theo đường thật, thay cho A* trên lưới ô.
 - Lớp agent (sinh viên, shipper) dùng cùng `Camera` và `depthOrder`.
+- ~~Thu nhỏ thế giới~~: đã cắt thành các khu trường dạng đảo ([khu-truong.md](khu-truong.md)).
 - Kiểm thử hiệu năng trên điện thoại tầm trung; nếu cần, chuyển lớp vật thể sang WebGL.

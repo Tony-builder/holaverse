@@ -1,7 +1,7 @@
 /**
  * Bản nháp chung của team khi bản đồ chạy trong Claude (artifact có kho dữ liệu).
  *
- * Mỗi người một tài liệu `edits/<id>` chứa bản nháp của mình; ai cũng đọc được
+ * Mỗi người một tài liệu `edits/<id>` (khu: `edits_<khu>/<id>`) chứa bản nháp của mình; ai cũng đọc được
  * của người khác, chỉ ghi được của mình (chủ artifact và Editor dọn được tất cả).
  * Trang gộp bản nháp của mọi người thành một lớp nằm giữa edits.json của repo
  * và bản nháp của mình, nên ai mở bản đồ cũng thấy việc cả team đang làm.
@@ -54,6 +54,8 @@ export class TeamSync {
   private pushTimer = 0;
   private pushing = false;
   private names = new Map<string, string>();
+  private unsub: unknown = null;
+  private disposed = false;
 
   constructor(private world: WorldModel, private onRemoteMine: (e: EditsFile) => void) {}
 
@@ -78,7 +80,7 @@ export class TeamSync {
     this.setStatus('Đang tải bản nháp chung…');
     const timer = window.setTimeout(() => this.setStatus('Chưa kết nối được bản nháp chung'), 10000);
     let first = true;
-    this.db.collection('edits').onSnapshot(
+    this.unsub = this.db.collection(this.col).onSnapshot(
       async (snap: any) => {
         if (!snap.metadata?.fromCache) clearTimeout(timer);
         const list: Member[] = [];
@@ -134,9 +136,30 @@ export class TeamSync {
 
   /** Gọi khi bản nháp của mình đổi; gom lại rồi ghi một lần. */
   schedulePush() {
+    if (this.disposed) return;
     if (!this.enabled || !this.canWrite) return;
     clearTimeout(this.pushTimer);
     this.pushTimer = window.setTimeout(() => this.push(), 1500);
+  }
+
+  /** Ngừng nghe kho dữ liệu (khi đổi khu). */
+  dispose() {
+    this.disposed = true;
+    clearTimeout(this.pushTimer);
+    if (typeof this.unsub === 'function') (this.unsub as () => void)();
+  }
+
+  /** Đẩy ngay bản nháp còn chờ (trước khi rời trang hoặc đổi khu). */
+  async flush() {
+    if (!this.enabled || !this.canWrite) return;
+    clearTimeout(this.pushTimer);
+    await this.push();
+  }
+
+  /** Tài liệu bản nháp của mỗi người: bản đồ Hòa Lạc đầy đủ dùng `edits`, mỗi khu một bộ riêng. */
+  private get col(): string {
+    const id = this.world.meta.id;
+    return id === 'hoalac' ? 'edits' : `edits_${id}`;
   }
 
   private async push() {
@@ -149,7 +172,7 @@ export class TeamSync {
     if (json === this.lastPushed) return;
     this.pushing = true;
     try {
-      const ref = this.db.doc(`edits/${this.uid}`);
+      const ref = this.db.doc(`${this.col}/${this.uid}`);
       if (!countEdits(draft)) await ref.delete();
       else {
         const enc = await encode(json);
@@ -176,7 +199,7 @@ export class TeamSync {
   async clearAll(): Promise<boolean> {
     if (!this.enabled) return false;
     try {
-      for (const m of this.members) await this.db.doc(`edits/${m.id}`).delete();
+      for (const m of this.members) await this.db.doc(`${this.col}/${m.id}`).delete();
       this.lastPushed = '';
       return true;
     } catch {

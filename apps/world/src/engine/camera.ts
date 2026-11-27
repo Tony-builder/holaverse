@@ -17,6 +17,10 @@ export class Camera {
   /** Giới hạn thế giới (mét). */
   boundsW = 1;
   boundsH = 1;
+  /** Cho tâm camera ra ngoài mép bản đồ tối đa chừng này mét. */
+  margin = 200;
+  minZoom = MIN_ZOOM;
+  maxZoom = MAX_ZOOM;
 
   private anim: { fromX: number; fromY: number; fromZ: number; toX: number; toY: number; toZ: number; t0: number; dur: number } | null = null;
 
@@ -97,7 +101,7 @@ export class Camera {
   /** Zoom giữ nguyên điểm dưới con trỏ. */
   zoomAt(sx: number, sy: number, factor: number) {
     const [wx, wy] = this.toWorld(sx, sy);
-    this.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoom * factor));
+    this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom * factor));
     const [nx, ny] = this.toWorld(sx, sy);
     this.x += wx - nx;
     this.y += wy - ny;
@@ -106,12 +110,12 @@ export class Camera {
   }
 
   clamp() {
-    this.x = Math.max(-200, Math.min(this.boundsW + 200, this.x));
-    this.y = Math.max(-200, Math.min(this.boundsH + 200, this.y));
+    this.x = Math.max(-this.margin, Math.min(this.boundsW + this.margin, this.x));
+    this.y = Math.max(-this.margin, Math.min(this.boundsH + this.margin, this.y));
   }
 
   flyTo(x: number, y: number, zoom = this.zoom, dur = 900) {
-    this.anim = { fromX: this.x, fromY: this.y, fromZ: this.zoom, toX: x, toY: y, toZ: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom)), t0: performance.now(), dur };
+    this.anim = { fromX: this.x, fromY: this.y, fromZ: this.zoom, toX: x, toY: y, toZ: Math.max(this.minZoom, Math.min(this.maxZoom, zoom)), t0: performance.now(), dur };
   }
 
   /** Cập nhật hoạt cảnh; trả về true nếu camera vừa đổi. */

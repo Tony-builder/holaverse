@@ -2,7 +2,7 @@
  * Giao diện chính: thanh trên, minimap, nút lớn, chọn công trình và bảng thông tin.
  */
 import { TREE_NAMES, WorldModel } from '../world/model';
-import type { Building, Place, Road } from '../world/types';
+import type { Building, Place, Road, ZoneEntry } from '../world/types';
 import type { Renderer, DrawnObject } from '../engine/renderer';
 import type { PlacedLabel } from '../engine/labels';
 import { POI_ICON } from '../engine/labels';
@@ -13,6 +13,7 @@ import { KINDS } from '../world/kinds';
 import type { Input } from './input';
 import { h, sheet, toast } from './dom';
 import { Editor } from '../editor/editor';
+import { lifetime } from './lifetime';
 
 export const TYPE_NAME: Record<string, string> = {
   house: 'Nhà ở', apartments: 'Chung cư, nhà trọ', dormitory: 'Ký túc xá', school: 'Trường học', university: 'Giảng đường, toà trường',
@@ -24,6 +25,9 @@ export const ROAD_NAME: Record<string, string> = {
   residential: 'Đường khu dân cư', unclassified: 'Đường nhỏ', service: 'Đường nội bộ', track: 'Đường đất', path: 'Đường mòn',
   footway: 'Lối đi bộ', steps: 'Bậc thang',
 };
+
+/** Chữ trên huy hiệu của mỗi khu. */
+const ZONE_BADGE: Record<string, string> = { fpt: 'FPT', vnu: 'VNU', hoalac: 'HL' };
 
 export type Selection =
   | { kind: 'building'; id: string }
@@ -41,7 +45,7 @@ export class App {
   editor: Editor;
   private normalHud: HTMLElement[] = [];
 
-  constructor(readonly root: HTMLElement, readonly world: WorldModel, readonly r: Renderer, readonly input: Input) {
+  constructor(readonly root: HTMLElement, readonly world: WorldModel, readonly r: Renderer, readonly input: Input, readonly zones: ZoneEntry[] = []) {
     this.editor = new Editor(this);
   }
 
@@ -49,10 +53,20 @@ export class App {
     this.root.innerHTML = '';
     this.buildHud();
     const m = this.world.meta;
-    this.r.cam.x = m.start.x;
-    this.r.cam.y = m.start.y;
-    this.r.cam.zoom = 0.09;
-    this.r.cam.flyTo(m.start.x, m.start.y, m.start.zoom, 2200);
+    const cam = this.r.cam;
+    if (this.r.island) {
+      // Mở đầu: thấy cả hòn đảo, rồi lướt vào khuôn viên chính.
+      [cam.x, cam.y] = this.r.island.fitCenter();
+      cam.zoom = this.r.island.fitZoom(cam);
+      window.setTimeout(() => {
+        if (!cam.animating) cam.flyTo(m.start.x, m.start.y, Math.max(cam.zoom * 2.4, 0.26), 2600);
+      }, 900);
+    } else {
+      cam.x = m.start.x;
+      cam.y = m.start.y;
+      cam.zoom = 0.09;
+      cam.flyTo(m.start.x, m.start.y, m.start.zoom, 2200);
+    }
     this.input.onTap = (sx, sy) => this.tap(sx, sy);
     this.input.onHover = (sx, sy) => this.hoverAt(sx, sy);
     this.input.onCameraMove = () => this.drawMinimap();
@@ -63,7 +77,7 @@ export class App {
     window.addEventListener('keydown', (e) => {
       if (e.key === '`' || e.key === 'F3') this.toggleDebug();
       if (e.key === 'Escape' && !this.editor.on) this.select(null);
-    });
+    }, { signal: lifetime() });
     const params = new URLSearchParams(location.search);
     if (params.has('edit') || location.hash === '#edit') this.editor.toggle(true);
   }
@@ -73,9 +87,9 @@ export class App {
     const m = this.world.meta;
     const fetched = new Date(m.source.fetchedAt);
     const tl = h('div', { class: 'hud-tl' },
-      h('div', { class: 'place-card' },
-        h('div', { class: 'lvl' }, 'HL'),
-        h('div', {}, h('div', { class: 'nm' }, m.name), h('div', { class: 'sub' }, `Lớp nền · OSM ${fetched.toLocaleDateString('vi-VN')}`)),
+      h('button', { class: 'place-card', title: 'Đổi khu', onclick: () => this.openRegions() },
+        h('div', { class: 'lvl' }, ZONE_BADGE[m.id] ?? 'HL'),
+        h('div', {}, h('div', { class: 'nm' }, m.name), h('div', { class: 'sub' }, m.subtitle ?? `Lớp nền · OSM ${fetched.toLocaleDateString('vi-VN')}`)),
       ),
       (this.minimap = h('canvas', { class: 'minimap', width: 360, height: 264, title: 'Bấm để bay tới' }) as HTMLCanvasElement),
     );
@@ -98,9 +112,12 @@ export class App {
     );
     const zoomIn = h('button', { class: 'gbtn blue round', title: 'Phóng to', onclick: () => this.zoomBy(1.6) }, '＋');
     const zoomOut = h('button', { class: 'gbtn blue round', title: 'Thu nhỏ', onclick: () => this.zoomBy(1 / 1.6) }, '－');
-    const home = h('button', { class: 'gbtn gold round', title: 'Về ĐH FPT', onclick: () => this.r.cam.flyTo(m.start.x, m.start.y, m.start.zoom, 1200) }, '🎯');
-    const right = h('div', { class: 'hud-r' }, zoomIn, zoomOut, home);
-    const regions = h('button', { class: 'gbtn orange big round-big', onclick: () => this.openRegions() }, h('div', {}, h('div', { class: 'e' }, '🗺️'), 'Khu vực'));
+    const home = h('button', { class: 'gbtn gold round', title: 'Về khuôn viên chính', onclick: () => this.r.cam.flyTo(m.start.x, m.start.y, m.start.zoom, 1200) }, '🎯');
+    const whole = this.r.island
+      ? h('button', { class: 'gbtn green round', title: 'Xem cả khu', onclick: () => this.showWhole() }, '🏝️')
+      : null;
+    const right = h('div', { class: 'hud-r' }, zoomIn, zoomOut, home, whole);
+    const regions = h('button', { class: 'gbtn orange big round-big', onclick: () => this.openRegions() }, h('div', {}, h('div', { class: 'e' }, '🗺️'), this.zones.length > 1 ? 'Đổi khu' : 'Khu vực'));
     const bl = h('div', { class: 'hud-bl' }, regions);
     const editBtn = h('button', { class: 'gbtn gold big', onclick: () => this.editor.toggle() }, h('div', {}, h('div', { class: 'e' }, '🛠️'), 'Sửa bản đồ'));
     this.editor.mainButton = editBtn;
@@ -123,6 +140,31 @@ export class App {
   /** Ẩn/hiện HUD thường (khi bật trình sửa). */
   setHudVisible(v: boolean) {
     for (const el of this.normalHud) el.style.display = v ? '' : 'none';
+  }
+
+  /** Bay ra xem trọn hòn đảo. */
+  showWhole() {
+    const isl = this.r.island;
+    if (!isl) return;
+    const [x, y] = isl.fitCenter();
+    this.r.cam.flyTo(x, y, isl.fitZoom(this.r.cam), 1100);
+  }
+
+  /** Gọi khi người dùng chọn khu khác (main.ts nạp khu mới). */
+  onSwitchZone?: (id: string) => void;
+
+  /** Đổi sang khu khác: lưu bản nháp, dọn khu này rồi để main.ts nạp khu mới. */
+  async switchZone(id: string) {
+    if (id === this.world.meta.id || !this.onSwitchZone) return;
+    toast(this.root, 'Đang bay sang khu khác…', 2500);
+    await this.editor.flushAll();
+    this.onSwitchZone(id);
+  }
+
+  /** Dọn khi đổi khu. */
+  dispose() {
+    this.editor.dispose();
+    this.r.stop();
   }
 
   private zoomBy(f: number) {
@@ -161,12 +203,29 @@ export class App {
     const oy = cvs.height / 2 - ((W + H) / 2) * KY * s;
     this.mm = { s, ox, oy };
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#2b5a33';
+    const isl = this.r.island;
+    if (isl) {
+      const g = ctx.createLinearGradient(0, 0, 0, cvs.height);
+      g.addColorStop(0, '#9ed8f3');
+      g.addColorStop(1, '#e3f4ee');
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = '#2b5a33';
     ctx.fillRect(0, 0, cvs.width, cvs.height);
     const cell = this.world.cell;
+    ctx.save();
+    if (isl) {
+      ctx.setTransform(KX * s, KY * s, -KX * s, KY * s, ox, oy);
+      // Vách đất mỏng cho minimap cũng thành hòn đảo.
+      ctx.translate(4 / (KY * s), 4 / (KY * s));
+      ctx.fillStyle = '#9c6a3e';
+      ctx.fill(isl.outline);
+      ctx.setTransform(KX * s, KY * s, -KX * s, KY * s, ox, oy);
+      ctx.clip(isl.outline);
+    }
     ctx.setTransform(KX * s * cell, KY * s * cell, -KX * s * cell, KY * s * cell, ox, oy);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.r.tiles.overview, 0, 0);
+    ctx.restore();
     // Khung nhìn hiện tại.
     const cam = this.r.cam;
     const pts = [cam.toWorld(0, 0), cam.toWorld(cam.width, 0), cam.toWorld(cam.width, cam.height), cam.toWorld(0, cam.height)];
@@ -418,8 +477,26 @@ export class App {
           this.select({ kind: 'place', id: p.id });
         },
       }, h('span', { class: 'em' }, icon), h('div', {}, p.n, h('small', {}, placeSub(p) + (p.area ? ` · ${(area(p.area) / 10000).toFixed(0)} ha` : ''))));
-    close = sheet(this.root, 'Khu vực Hòa Lạc', [
-      h('div', { class: 'note' }, 'Mỗi trường là một cụm của thế giới. Chọn để bay tới.'),
+    const cur = this.world.meta.id;
+    const zoneCards = this.zones.length > 1
+      ? h('div', { class: 'zones' }, ...this.zones.map((z) =>
+          h('button', {
+            class: `zone${z.id === cur ? ' on' : ''}`,
+            onclick: () => {
+              if (z.id === cur) {
+                close();
+                this.showWhole();
+              } else void this.switchZone(z.id);
+            },
+          },
+          h('div', { class: 'zb' }, ZONE_BADGE[z.id] ?? '🎓'),
+          h('div', {}, h('b', {}, z.name), h('small', {}, z.subtitle ?? ''), h('i', {}, `${(z.width / 1000).toFixed(1)} × ${(z.height / 1000).toFixed(1)} km · ${z.buildings} toà OSM${z.id === cur ? ' · đang xem' : ''}`)),
+          )))
+      : null;
+    close = sheet(this.root, this.zones.length > 1 ? 'Các khu trường đại học' : 'Khu vực Hòa Lạc', [
+      zoneCards ? h('div', { class: 'note' }, 'Mỗi khu là một hòn đảo riêng của thế giới. Chọn khu để chuyển tới.') : h('div', { class: 'note' }, 'Mỗi trường là một cụm của thế giới. Chọn để bay tới.'),
+      zoneCards,
+      campuses.length ? h('h3', { style: { margin: '6px 0 0', fontFamily: 'var(--font)' } }, zoneCards ? 'Trong khu này' : 'Trường') : null,
       h('div', { class: 'list' }, ...campuses.slice(0, 14).map((p) => row(p, /FPT/.test(p.n) ? '🟧' : '🎓', 0.5))),
       villages.length ? h('h3', { style: { margin: '6px 0 0', fontFamily: 'var(--font)' } }, 'Làng, xã') : null,
       h('div', { class: 'list' }, ...villages.map((p) => row(p, '🏡', 0.3))),

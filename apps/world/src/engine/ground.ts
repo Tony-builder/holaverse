@@ -8,7 +8,7 @@ import { hash01, type WorldModel } from '../world/model';
 import { bbox, type BBox } from '../world/geom';
 import { GROUND, ROADS, SHORE, SHADOW, BUILDING, TREE, LANDMARKS } from '../theme/palette';
 import type { Building, Road } from '../world/types';
-import { addRoundedLoop, traceLoops } from './contour';
+import { addSmoothLoop, traceLoops } from './contour';
 import { LEVELS } from './levels';
 
 export const PAD = 3;
@@ -132,7 +132,7 @@ export function bakeChunk(world: WorldModel, ch: ChunkRect, reuse?: HTMLCanvasEl
 function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: ChunkRect, r: number, details: boolean) {
   const cell = world.cell;
   const n = LEVELS[ch.level].cells;
-  const B = 2; // viền ô thêm quanh mảnh để viền vùng liền mạch giữa các mảnh
+  const B = 5; // viền ô thêm quanh mảnh để viền vùng (đã làm mượt) liền mạch giữa các mảnh
   const c0 = ch.cx * n - B;
   const r0 = ch.cy * n - B;
   const w = n + B * 2;
@@ -150,8 +150,8 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: Chunk
   ctx.fillStyle = GROUND.grass.base;
   ctx.fillRect(c0 * cell, r0 * cell, w * cell, h * cell);
 
-  if (ch.level <= 1) {
-    // Xa: tô từng ô rồi để trình duyệt làm mềm, nhanh hơn dò viền.
+  if (ch.level === 0 || (ch.level === 1 && world.cols * world.rows > 1_500_000)) {
+    // Xa trên bản đồ lớn: tô từng ô rồi để trình duyệt làm mềm, nhanh hơn dò viền.
     const tmp = makeCanvas(w, h);
     const tctx = tmp.getContext('2d')!;
     const img = tctx.createImageData(w, h);
@@ -171,7 +171,6 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: Chunk
 
   const ox = c0 * cell;
   const oy = r0 * cell;
-  const radius = cell * 0.45;
   if (details) checker(ctx, world, kinds, w, h, c0, r0, K.grass, ch);
   if (details) grassDetails(ctx, kinds, w, h, c0, r0, cell, ch, K.grass);
 
@@ -186,7 +185,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: Chunk
       }
     if (!any) continue;
     const path = new Path2D();
-    for (const loop of traceLoops(mask, w, h)) addRoundedLoop(path, loop, cell, ox, oy, radius);
+    for (const loop of traceLoops(mask, w, h)) addSmoothLoop(path, loop, cell, ox, oy);
     const st = GROUND[KINDS[kind].key];
     if (kind === K.water) {
       drawWaterArea(ctx, path, kinds, w, h, c0, r0, cell, ch, details);
@@ -194,11 +193,12 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: Chunk
     }
     ctx.fillStyle = st.base;
     ctx.fill(path);
-    if (details || ch.level >= 2) {
+    if (details || ch.level >= 1) {
       ctx.save();
       ctx.clip(path);
-      if (KINDS[kind].checker) checker(ctx, world, kinds, w, h, c0, r0, kind, ch);
+      if (KINDS[kind].checker && ch.level >= 2) checker(ctx, world, kinds, w, h, c0, r0, kind, ch);
       if (details) kindDetails(ctx, kind, kinds, w, h, c0, r0, cell, ch);
+      else if (ch.level === 1 && (kind === K.forest || kind === K.orchard || kind === K.scrub)) canopy(ctx, kind, kinds, w, h, c0, r0, cell);
       ctx.restore();
       // Viền đậm nhẹ quanh vùng cho rõ khối, kiểu game.
       ctx.strokeStyle = st.detail;
@@ -208,6 +208,47 @@ function drawTerrain(ctx: CanvasRenderingContext2D, world: WorldModel, ch: Chunk
       ctx.globalAlpha = 1;
     }
   }
+}
+
+/** Tán cây in phẳng cho rừng khi nhìn xa: các cụm tròn sáng tối như ảnh vệ tinh hoạt hình. */
+function canopy(ctx: CanvasRenderingContext2D, kind: number, kinds: Uint8Array, w: number, h: number, c0: number, r0: number, cell: number) {
+  const dens = kind === K.forest ? 1 : kind === K.orchard ? 0.5 : 0.25;
+  const shades = kind === K.forest ? ['#3f8a33', '#4b9a3a', '#56a842', '#3a7f30'] : ['#5fae40', '#6cbc49', '#7cc653'];
+  for (let si = 0; si < shades.length; si++) {
+    ctx.fillStyle = shades[si];
+    ctx.beginPath();
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (kinds[y * w + x] !== kind) continue;
+        const c = c0 + x;
+        const r = r0 + y;
+        if (hash01(c, r, 201) > dens || Math.floor(hash01(c, r, 202) * shades.length) !== si) continue;
+        const cx = (c + 0.2 + hash01(c, r, 203) * 0.6) * cell;
+        const cy = (r + 0.2 + hash01(c, r, 204) * 0.6) * cell;
+        const rad = cell * (0.42 + hash01(c, r, 205) * 0.3);
+        ctx.moveTo(cx + rad, cy);
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+  }
+  // Điểm sáng phía tây bắc của tán.
+  ctx.fillStyle = 'rgba(190, 235, 120, 0.35)';
+  ctx.beginPath();
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (kinds[y * w + x] !== kind) continue;
+      const c = c0 + x;
+      const r = r0 + y;
+      if (hash01(c, r, 201) > dens * 0.6) continue;
+      const cx = (c + 0.1 + hash01(c, r, 203) * 0.6) * cell;
+      const cy = (r + 0.1 + hash01(c, r, 204) * 0.6) * cell;
+      const rad = cell * 0.22;
+      ctx.moveTo(cx + rad, cy);
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    }
+  }
+  ctx.fill();
 }
 
 /** Ô bàn cờ mờ kiểu Clash of Clans. */

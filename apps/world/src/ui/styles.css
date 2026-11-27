@@ -60,10 +60,11 @@ button { font-family: var(--font); cursor: pointer; }
 
 /* ---------- Góc trên trái: thẻ khu vực ---------- */
 .hud-tl { position: fixed; left: 12px; top: calc(10px + var(--safe-t)); display: grid; gap: 8px; }
-.place-card { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 3px solid var(--ink); border-radius: 18px 14px 14px 18px; padding: 4px 14px 4px 4px; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.place-card { font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 3px solid var(--ink); border-radius: 18px 14px 14px 18px; padding: 4px 14px 4px 4px; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
 .place-card .lvl { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #9ee2ff, #2f8fd6); border: 3px solid var(--ink); font-family: var(--font); font-weight: 800; font-size: 18px; text-shadow: 0 2px 0 var(--ink); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); }
 .place-card .nm { font-family: var(--font); font-weight: 800; font-size: 19px; line-height: 1; text-shadow: 0 2px 0 var(--ink); }
-.place-card .sub { font-size: 11.5px; font-weight: 700; opacity: .85; margin-top: 3px; }
+.place-card .sub { font-size: 11.5px; font-weight: 700; opacity: .85; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.place-card > div:last-child { min-width: 0; }
 .minimap { width: 180px; height: 132px; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; position: relative; box-shadow: 0 3px 0 rgba(0,0,0,.4); background: #2d5a34; cursor: pointer; }
 .minimap canvas { width: 100%; height: 100%; display: block; image-rendering: auto; }
 
@@ -162,7 +163,8 @@ button { font-family: var(--font); cursor: pointer; }
   .big.round-big { width: 84px; height: 84px; }
   .hud-bl, .hud-br { bottom: calc(18px + var(--safe-b)); }
   .attrib { font-size: 8.5px; bottom: calc(2px + var(--safe-b)); }
-  .place-card .nm { font-size: 16px; }
+  .place-card .nm { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 44vw; }
+  .place-card .sub { max-width: 44vw; }
   .place-card .lvl { width: 38px; height: 38px; font-size: 15px; }
   .hud-r { top: auto; bottom: 120px; transform: none; }
   .round { width: 44px; height: 44px; font-size: 20px; }
@@ -179,3 +181,16 @@ button { font-family: var(--font); cursor: pointer; }
   .hud-tr { top: calc(64px + var(--safe-t)); }
   .sw { width: 66px; }
 }
+
+/* Chọn khu trường đại học */
+.zones { display: grid; gap: 10px; margin: 8px 0 4px; }
+.zone { font: inherit; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 16px; border: 3px solid var(--ink); background: linear-gradient(180deg, #fffdf4, #f4ead2); box-shadow: 0 4px 0 rgba(0,0,0,.25); color: var(--ink); }
+.zone:hover { transform: translateY(-1px); }
+.zone:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.zone.on { background: linear-gradient(180deg, #e9ffd6, #c9f0a8); }
+.zone .zb { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-family: var(--font); font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 2px 0 var(--ink); border: 3px solid var(--ink); background: radial-gradient(circle at 35% 30%, #ffb46b, #f26f21); box-shadow: inset 0 -4px 0 rgba(0,0,0,.22); }
+.zone:nth-child(2) .zb { background: radial-gradient(circle at 35% 30%, #8fd0ff, #2f7fd6); }
+.zone:nth-child(3) .zb { background: radial-gradient(circle at 35% 30%, #a8e889, #3f9a2a); }
+.zone b { display: block; font-family: var(--font); font-size: 18px; line-height: 1.1; }
+.zone small { display: block; font-size: 12.5px; font-weight: 700; opacity: .8; margin-top: 2px; }
+.zone i { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; opacity: .6; margin-top: 3px; }

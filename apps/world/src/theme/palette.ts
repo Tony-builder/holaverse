@@ -31,7 +31,7 @@ export const GROUND: Record<string, GroundStyle> = {
   commercial: { base: '#ecd9b4', alt: '#e4d0aa', detail: '#cdb88f' },
   park: { base: '#7fd24f', alt: '#77c949', detail: '#5fae37', accent: '#ff8fb8' },
   sport: { base: '#4cbf6a', alt: '#45b562', detail: '#ffffff' },
-  bare: { base: '#d4a66f', detail: '#b88a55', accent: '#e8c597' },
+  bare: { base: '#e0c693', detail: '#c9aa74', accent: '#efdcb4' },
   water: { base: '#3fa9ea', detail: '#8ddcff', accent: '#e9f9ff' },
   wetland: { base: '#7fbf98', detail: '#5d9f78' },
   cemetery: { base: '#b8c48f', detail: '#9aa477', accent: '#e7e2d6' },
@@ -71,10 +71,10 @@ export const ROADS: Record<string, RoadStyle> = {
 export const BUILDING: Record<string, { roof: string[]; wall: string[] }> = {
   house: { roof: ['#e0603c', '#d95a38', '#ef7b3f', '#c84d3a', '#4e8fd0', '#e6e0d0'], wall: ['#fff3dc', '#fde6c2', '#f7f0e6', '#ffe9a8', '#e8f3ff', '#ffd9cc'] },
   apartments: { roof: ['#e9e4d8', '#d6dde3'], wall: ['#f6efe2', '#e8eef5', '#fde3c8'] },
-  dormitory: { roof: ['#7fc8a9', '#f2c14e', '#ef8354', '#6fa8dc'], wall: ['#fff1d6', '#e9f0ff', '#fde6c2'] },
+  dormitory: { roof: ['#d9775a', '#e4e0d6', '#8fb3c9', '#e9b45a'], wall: ['#fff6e6', '#f4f1ea', '#fde9cc'] },
   // Trường học Việt Nam: tường vàng, mái đỏ.
   school: { roof: ['#d9483b', '#e05b3f'], wall: ['#ffd85c', '#ffe28a'] },
-  university: { roof: ['#f2c14e', '#7fc8a9', '#ef8354', '#6fa8dc', '#e9e4d8'], wall: ['#ffffff', '#fdf4e3', '#fff1d6'] },
+  university: { roof: ['#e6e2d9', '#d9dee2', '#d07452', '#e2c27f', '#9cc2b0'], wall: ['#ffffff', '#faf6ee', '#fff3e2'] },
   office: { roof: ['#dfe3e8'], wall: ['#d7ecff', '#eef5ff'] },
   commercial: { roof: ['#3f9be0', '#ef6b4f'], wall: ['#fff3e0', '#ffe2c2'] },
   retail: { roof: ['#f2a03c', '#3fb3a8'], wall: ['#fff3e0'] },
@@ -93,12 +93,13 @@ export const BUILDING: Record<string, { roof: string[]; wall: string[] }> = {
  * toà nhà nổi bật, ví dụ toà Alpha ĐH FPT màu cam.
  */
 export const LANDMARKS: { match: RegExp; roof?: string; wall?: string; accent?: string }[] = [
-  { match: /^Alpha$/i, roof: '#ff8a3d', wall: '#fff3e0', accent: '#ff6a00' },
-  { match: /^Beta$/i, roof: '#3f9be0', wall: '#eef7ff', accent: '#1f6fb8' },
-  { match: /^Gamma$/i, roof: '#5fae37', wall: '#f1fbe9', accent: '#3f8f2a' },
-  { match: /^Delta$/i, roof: '#8a6be0', wall: '#f4efff', accent: '#6a4bc0' },
-  { match: /^Epsilon$/i, roof: '#e8577a', wall: '#fff0f4', accent: '#c23a5d' },
-  { match: /^Dom [A-H]$/i, accent: '#ff8a3d' },
+  // Toà ĐH FPT: tường trắng, mái bê tông sáng; mỗi toà một màu nhấn nhẹ cho dễ nhận.
+  { match: /^Alpha$/i, roof: '#a8d07a', wall: '#f6f5ef', accent: '#f26f21' },
+  { match: /^Beta$/i, roof: '#dfe3e6', wall: '#f7f8f9', accent: '#3f8ad6' },
+  { match: /^Gamma$/i, roof: '#e2e5df', wall: '#f7f8f4', accent: '#4f9e3a' },
+  { match: /^Delta$/i, roof: '#e4e1ea', wall: '#f8f7fb', accent: '#7d62c9' },
+  { match: /^Epsilon$/i, roof: '#ebe3e3', wall: '#fbf8f7', accent: '#d2506f' },
+  { match: /^Dom [A-H]$/i, roof: '#e7c98f', wall: '#fff6e6', accent: '#f26f21' },
   { match: /Thư viện/i, roof: '#d9483b', wall: '#fff3dc', accent: '#d9483b' },
   { match: /Căng tin|Canteen/i, roof: '#ffcc3d', wall: '#fff8e0', accent: '#f29d0c' },
 ];
@@ -118,6 +119,24 @@ export const TREE = {
 
 export const SHADOW = 'rgba(28, 52, 18, 0.28)';
 export const SKY = { top: '#7fd0ff', bottom: '#cfeeff', outside: '#2d5a34' };
+
+/** Khu dạng đảo nổi: trời, mây, vách đất. */
+export const ISLAND = {
+  skyTop: '#8fd3f4',
+  skyMid: '#c4e9f7',
+  skyBottom: '#eaf6ef',
+  cloud: '#ffffff',
+  cloudShade: 'rgba(150, 190, 215, 0.45)',
+  grass: '#6fb33e',
+  forest: '#4a8f35',
+  water: '#3aa0e6',
+  sand: '#e2c48c',
+  soil: '#b07a45',
+  soilDark: '#8d5d36',
+  rock: '#6f5f52',
+  strata: 'rgba(255, 226, 170, 0.45)',
+  edge: 'rgba(38, 74, 28, 0.45)',
+};
 
 export const UI = {
   gold: '#ffd84a',
