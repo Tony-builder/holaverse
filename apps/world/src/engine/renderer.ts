@@ -16,6 +16,7 @@ import { treeSprite, TREE_HEIGHT, TREE_RADIUS } from './trees';
 import { buildingSprite, topHeight } from './buildings';
 import { depthOrder, type DepthItem } from './depth';
 import { drawLabels, type PlacedLabel } from './labels';
+import { IslandPainter } from './island';
 
 export interface DrawnObject extends DepthItem {
   kind: 'building' | 'tree' | 'extra';
@@ -63,6 +64,8 @@ export class Renderer {
   /** Số cây tối đa vẽ dạng sprite trong một khung; quá thì tỉa bớt. */
   treeBudget = 5000;
   stats = { ms: 0, trees: 0, buildings: 0, level: 0, pending: 0 };
+  /** Khu dạng đảo nổi (có viền đảo trong world.json); null là bản đồ chữ nhật như cũ. */
+  readonly island: IslandPainter | null;
   onFrame?: () => void;
   private buildingRev = new Map<string, number>();
 
@@ -71,6 +74,9 @@ export class Renderer {
     this.tiles = new GroundTiles(world);
     this.cam.boundsW = world.width;
     this.cam.boundsH = world.height;
+    const isl = world.meta.island;
+    this.island = isl && isl.length >= 6 ? new IslandPainter(world, isl) : null;
+    if (this.island) this.cam.margin = Math.min(200, Math.max(world.width, world.height) * 0.08);
     world.onChange((changes) => {
       for (const c of changes) {
         if (c.kind === 'buildings') {
@@ -94,6 +100,7 @@ export class Renderer {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.cam.resize(w, h, dpr);
+    if (this.island) this.cam.minZoom = Math.max(0.02, this.island.fitZoom(this.cam, 0.95) * 0.85);
     this.dirty = true;
   }
 
@@ -116,19 +123,34 @@ export class Renderer {
     const { ctx, cam } = this;
     const W = this.canvas.width;
     const H = this.canvas.height;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = SKY.outside;
-    ctx.fillRect(0, 0, W, H);
-    // Viền rừng tối quanh bản đồ cho cảm giác "làng" như game.
-    const [a, b, c, d, e, f] = cam.groundMatrix();
-    ctx.setTransform(a, b, c, d, e, f);
-    ctx.fillStyle = '#356b3b';
-    ctx.fillRect(-400, -400, this.world.width + 800, this.world.height + 800);
-    ctx.fillStyle = '#2b5a33';
-    ctx.fillRect(-60, -60, this.world.width + 120, this.world.height + 120);
+    const isl = this.island;
+    if (isl) {
+      // Đảo nổi: trời, mây, vách đất, rồi mặt đất cắt theo viền đảo.
+      isl.drawSky(ctx, W, H);
+      isl.drawUnder(ctx, cam);
+    } else {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = SKY.outside;
+      ctx.fillRect(0, 0, W, H);
+      // Viền rừng tối quanh bản đồ cho cảm giác "làng" như game.
+      const [a, b, c, d, e, f] = cam.groundMatrix();
+      ctx.setTransform(a, b, c, d, e, f);
+      ctx.fillStyle = '#356b3b';
+      ctx.fillRect(-400, -400, this.world.width + 800, this.world.height + 800);
+      ctx.fillStyle = '#2b5a33';
+      ctx.fillRect(-60, -60, this.world.width + 120, this.world.height + 120);
+    }
 
     this.level = pickLevel(cam.pxPerMeter());
+    if (isl) {
+      ctx.save();
+      isl.clip(ctx, cam);
+    }
     this.tiles.draw(ctx, cam, this.level);
+    if (isl) {
+      ctx.restore();
+      isl.drawRim(ctx, cam);
+    }
 
     // Lớp phủ mặt đất.
     for (const o of this.groundOverlays) {

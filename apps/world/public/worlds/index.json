@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "default": "fpt",
+  "zones": [
+    {
+      "id": "fpt",
+      "name": "Đại học FPT",
+      "subtitle": "ĐH FPT · Trung tâm Đổi mới sáng tạo Quốc gia · VKIST",
+      "path": "fpt/",
+      "width": 1500,
+      "height": 1070,
+      "buildings": 24
+    },
+    {
+      "id": "vnu",
+      "name": "ĐHQG Hà Nội tại Hòa Lạc",
+      "subtitle": "Nhà điều hành · giảng đường HT · ĐH Công nghệ · ký túc xá",
+      "path": "vnu/",
+      "width": 2650,
+      "height": 1450,
+      "buildings": 135
+    }
+  ]
+}

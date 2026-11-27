@@ -18,6 +18,7 @@ import type { DrawnObject } from '../engine/renderer';
 import { h, sheet, pickFile } from '../ui/dom';
 import { saveFile } from '../platform/claude';
 import { TeamSync } from './team';
+import { lifetime } from '../ui/lifetime';
 import { History } from './history';
 import { BUILDING_PRESETS, ROAD_PRESETS, ROOF_SWATCHES, WALL_SWATCHES, heightFor, rectFootprint } from './presets';
 
@@ -76,7 +77,13 @@ export class Editor {
       this.scheduleSave();
     };
     app.r.groundOverlays.push((ctx) => this.drawOverlay(ctx));
-    window.addEventListener('keydown', (e) => this.key(e));
+    window.addEventListener('keydown', (e) => this.key(e), { signal: lifetime() });
+  }
+
+  /** Dọn khi đổi khu. */
+  dispose() {
+    clearTimeout(this.saveTimer);
+    this.team.dispose();
   }
 
   private get world() {
@@ -814,6 +821,16 @@ export class Editor {
     clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => this.flushSave(), 600);
     this.team.schedulePush();
+  }
+
+  /** Lưu bản nháp vào máy và đẩy lên bản nháp chung ngay. */
+  async flushAll() {
+    this.flushSave();
+    try {
+      await Promise.race([this.team.flush(), new Promise((r) => setTimeout(r, 2500))]);
+    } catch {
+      /* bản nháp vẫn còn trong máy */
+    }
   }
 
   private flushSave() {

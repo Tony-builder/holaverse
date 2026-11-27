@@ -5,6 +5,7 @@
  * (giữ Space hoặc dùng hai ngón để vẫn kéo bản đồ).
  */
 import type { Renderer } from '../engine/renderer';
+import { lifetime } from './lifetime';
 
 export interface ToolHandler {
   /** Trả về true nếu công cụ nhận thao tác này (thay vì kéo bản đồ). */
@@ -40,8 +41,8 @@ export class Input {
       this.r.cam.flyTo(...this.r.cam.toWorld(e.offsetX, e.offsetY), this.r.cam.zoom * 2, 450);
       this.r.invalidate();
     });
-    window.addEventListener('keydown', (e) => this.key(e, true));
-    window.addEventListener('keyup', (e) => this.key(e, false));
+    window.addEventListener('keydown', (e) => this.key(e, true), { signal: lifetime() });
+    window.addEventListener('keyup', (e) => this.key(e, false), { signal: lifetime() });
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.style.touchAction = 'none';
   }

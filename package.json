@@ -16,6 +16,7 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "osm:fetch": "npm run osm:fetch -w @holaverse/world",
-    "osm:build": "npm run osm:build -w @holaverse/world"
+    "osm:build": "npm run osm:build -w @holaverse/world",
+    "zones:build": "npm run zones:build -w @holaverse/world"
   }
 }

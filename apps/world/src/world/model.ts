@@ -107,6 +107,11 @@ export class WorldModel {
   readonly roadMask: Uint8Array;
   /** Số toà nhà phủ lên mỗi ô. */
   readonly buildingMask: Uint8Array;
+  /** Ô sát mép đảo (khu cắt ra): không mọc cây, không có nhà minh hoạ. */
+  readonly rimMask: Uint8Array | null = null;
+  /** Ô gốc trong bản đồ cha: cây và nhà minh hoạ mọc giống hệt bản đồ cha. */
+  private hc = 0;
+  private hr = 0;
   private treeAddsByCell = new Map<number, Tree[]>();
   private decorCache = new Map<number, { rev: number; b: Building | null }>();
   private listeners: ((c: Change[]) => void)[] = [];
@@ -134,6 +139,12 @@ export class WorldModel {
     this.cur = cloneLayer(this.under);
     this.roadMask = new Uint8Array(this.cols * this.rows);
     this.buildingMask = new Uint8Array(this.cols * this.rows);
+    const off = data.meta.parent?.offset;
+    if (off) {
+      this.hc = Math.round(off.x / this.cell);
+      this.hr = Math.round(off.y / this.cell);
+    }
+    if (data.meta.island && data.meta.island.length >= 6) this.rimMask = rimCells(data.meta.island, this.cols, this.rows, this.cell);
     this.reindex();
   }
 
@@ -252,18 +263,18 @@ export class WorldModel {
 
   private makeDecor(col: number, row: number, idx: number): Building | null {
     const dens = KINDS[this.cur.terrain[idx]]?.houses;
-    if (!dens || this.cur.treeClear.has(idx) || this.roadMask[idx] || this.buildingMask[idx]) return null;
+    if (!dens || this.cur.treeClear.has(idx) || this.roadMask[idx] || this.buildingMask[idx] || this.rimMask?.[idx]) return null;
     let near = false;
     for (let dr = -2; dr <= 2 && !near; dr++) for (let dc = -2; dc <= 2 && !near; dc++) if (this.roadMask[idx + dr * this.cols + dc]) near = true;
-    if (hash01(col, row, 77) >= (near ? dens : dens * 0.33)) return null;
+    if (hash01(col + this.hc, row + this.hr, 77) >= (near ? dens : dens * 0.33)) return null;
     const cell = this.cell;
-    const w = 3.4 + Math.floor(hash01(col, row, 78) * 3) * 0.5;
-    const d = 3.6 + Math.floor(hash01(col, row, 79) * 3) * 0.5;
+    const w = 3.4 + Math.floor(hash01(col + this.hc, row + this.hr, 78) * 3) * 0.5;
+    const d = 3.6 + Math.floor(hash01(col + this.hc, row + this.hr, 79) * 3) * 0.5;
     const x0 = Math.round((col * cell + (cell - w) / 2) * 10) / 10;
     const y0 = Math.round((row * cell + (cell - d) / 2) * 10) / 10;
-    const hf = hash01(col, row, 80);
+    const hf = hash01(col + this.hc, row + this.hr, 80);
     const l = hf < 0.35 ? 1 : hf < 0.75 ? 2 : hf < 0.95 ? 3 : 4;
-    const hr = hash01(col, row, 81);
+    const hr = hash01(col + this.hc, row + this.hr, 81);
     const r: RoofStyle = l <= 2 && hr < 0.5 ? 'gable' : l <= 2 && hr < 0.62 ? 'hip' : 'flat';
     return {
       id: `d${idx}`,
@@ -271,8 +282,8 @@ export class WorldModel {
       l,
       h: Math.round((l * 3.3 + 0.8) * 10) / 10,
       r,
-      roof: DECOR_ROOFS[Math.floor(hash01(col, row, 82) * DECOR_ROOFS.length)],
-      wall: DECOR_WALLS[Math.floor(hash01(col, row, 83) * DECOR_WALLS.length)],
+      roof: DECOR_ROOFS[Math.floor(hash01(col + this.hc, row + this.hr, 82) * DECOR_ROOFS.length)],
+      wall: DECOR_WALLS[Math.floor(hash01(col + this.hc, row + this.hr, 83) * DECOR_WALLS.length)],
       p: [x0, y0, x0 + w, y0, x0 + w, y0 + d, x0, y0 + d],
     };
   }
@@ -290,20 +301,20 @@ export class WorldModel {
     const idx = row * this.cols + col;
     const added = this.treeAddsByCell.get(idx);
     if (added) out.push(...added);
-    if (this.cur.treeClear.has(idx) || this.roadMask[idx] || this.buildingMask[idx]) return out;
+    if (this.cur.treeClear.has(idx) || this.roadMask[idx] || this.buildingMask[idx] || this.rimMask?.[idx]) return out;
     const kind = this.cur.terrain[idx];
     const density = KINDS[kind]?.trees ?? 0;
     if (!density) return out;
-    const h = hash01(col, row, 1);
+    const h = hash01(col + this.hc, row + this.hr, 1);
     if (h >= density) return out;
     if (KINDS[kind]?.houses && this.decorAt(col, row)) return out;
-    const n = density > 0.9 && hash01(col, row, 7) < 0.3 ? 2 : 1;
+    const n = density > 0.9 && hash01(col + this.hc, row + this.hr, 7) < 0.3 ? 2 : 1;
     for (let i = 0; i < n; i++) {
-      const jx = hash01(col, row, 11 + i);
-      const jy = hash01(col, row, 23 + i);
+      const jx = hash01(col + this.hc, row + this.hr, 11 + i);
+      const jy = hash01(col + this.hc, row + this.hr, 23 + i);
       const x = (col + 0.18 + jx * 0.64) * this.cell;
       const y = (row + 0.18 + jy * 0.64) * this.cell;
-      out.push({ id: `c${idx}.${i}`, x, y, v: variantFor(kind, hash01(col, row, 31 + i)), s: (0.78 + hash01(col, row, 41 + i) * 0.45) * (i ? 0.75 : 1) });
+      out.push({ id: `c${idx}.${i}`, x, y, v: variantFor(kind, hash01(col + this.hc, row + this.hr, 31 + i)), s: (0.78 + hash01(col + this.hc, row + this.hr, 41 + i) * 0.45) * (i ? 0.75 : 1) });
     }
     return out;
   }
@@ -535,4 +546,28 @@ function variantFor(kind: number, h: number): TreeV {
     default:
       return h < 0.6 ? TreeV.Round : h < 0.8 ? TreeV.Bush : TreeV.Palm;
   }
+}
+
+/** Đánh dấu ô có phần nằm sát mép đảo (trong vòng 4 m quanh viền). */
+function rimCells(island: number[], cols: number, rows: number, cell: number): Uint8Array {
+  const m = new Uint8Array(cols * rows);
+  const n = island.length;
+  const pad = 4;
+  for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+    const ax = island[j];
+    const ay = island[j + 1];
+    const bx = island[i];
+    const by = island[i + 1];
+    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / (cell / 2)));
+    for (let k = 0; k <= steps; k++) {
+      const x = ax + ((bx - ax) * k) / steps;
+      const y = ay + ((by - ay) * k) / steps;
+      const c0 = Math.max(0, Math.floor((x - pad) / cell));
+      const c1 = Math.min(cols - 1, Math.floor((x + pad) / cell));
+      const r0 = Math.max(0, Math.floor((y - pad) / cell));
+      const r1 = Math.min(rows - 1, Math.floor((y + pad) / cell));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) m[r * cols + c] = 1;
+    }
+  }
+  return m;
 }

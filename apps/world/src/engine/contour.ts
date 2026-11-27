@@ -119,3 +119,46 @@ export function addRoundedLoop(path: Path2D | CanvasRenderingContext2D, loop: Lo
   }
   path.closePath();
 }
+
+/**
+ * Làm mượt vòng viền ô: cắt góc hai lượt (cắt tối đa `r1` rồi `r2` ô), biến bậc thang
+ * răng cưa thành đường chéo và bo nhẹ góc vuông, nhưng giữ cạnh dài thẳng.
+ * Chỉ phụ thuộc các đỉnh trong vòng ~3 ô nên các mảnh cạnh nhau khớp nhau
+ * (mảnh nên lấy thêm ít nhất 5 ô viền).
+ */
+export function smoothLoop(loop: Loop, r1 = 1.4, r2 = 0.35): Loop {
+  return cut(cut(loop, r1, 0.5), r2, 0.25);
+}
+
+function cut(p: Loop, rmax: number, frac: number): Loop {
+  const n = p.length / 2;
+  if (n < 3) return p;
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const ax = p[i * 2];
+    const ay = p[i * 2 + 1];
+    const j = (i + 1) % n;
+    const bx = p[j * 2];
+    const by = p[j * 2 + 1];
+    const L = Math.hypot(bx - ax, by - ay);
+    if (L < 1e-9) continue;
+    const d = Math.min(rmax, L * frac) / L;
+    const x0 = ax + (bx - ax) * d;
+    const y0 = ay + (by - ay) * d;
+    const x1 = bx - (bx - ax) * d;
+    const y1 = by - (by - ay) * d;
+    const m = out.length;
+    if (!(m >= 2 && Math.abs(out[m - 2] - x0) < 1e-9 && Math.abs(out[m - 1] - y0) < 1e-9)) out.push(x0, y0);
+    if (Math.abs(x1 - x0) > 1e-9 || Math.abs(y1 - y0) > 1e-9) out.push(x1, y1);
+  }
+  return out;
+}
+
+/** Thêm vòng (đơn vị ô) đã làm mượt vào path. */
+export function addSmoothLoop(path: Path2D | CanvasRenderingContext2D, loop: Loop, scale: number, ox: number, oy: number): void {
+  const s = smoothLoop(loop);
+  if (s.length < 6) return;
+  path.moveTo(s[0] * scale + ox, s[1] * scale + oy);
+  for (let i = 2; i < s.length; i += 2) path.lineTo(s[i] * scale + ox, s[i + 1] * scale + oy);
+  path.closePath();
+}
